@@ -26,7 +26,7 @@ jobs:
             source: 'apps/desktop/src-tauri/target/release/bundle/nsis/*.exe'
             asset: FormaForgeDT-Windows-x64.exe
           - os: macos-latest
-            bundle: dmg
+            bundle: app,dmg
             target: universal-apple-darwin
             source: 'apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg'
             asset: FormaForgeDT-macOS-universal.dmg
