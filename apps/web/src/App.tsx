@@ -1,5 +1,6 @@
 import { HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
+import { DesktopUpdater } from './pages/downloads/DesktopUpdater';
 import { ArrowLeft } from 'lucide-react';
 import { getDesktopInvoke } from './lib/downloadFile';
 import './desktop-shell.css';
@@ -22,6 +23,7 @@ import { PublicClickerPage } from './pages/clicker/PublicClickerPage';
 import { ReferenceClickerPage } from './pages/clicker/ReferenceClickerPage';
 import { BlockCarsPage } from './pages/block-cars';
 
+const LazyMakerworld = lazy(() => import('./pages/makerworld').then(module => ({ default: module.MakerworldPage })));
 const LazyModelMaker = lazy(() => import('./pages/parametric-model-maker').then(module => ({ default: module.ParametricModelMakerPage })));
 const LazyProductStudio = lazy(() => import('./pages/product-studio').then(module => ({ default: module.ProductStudioPage })));
 function ProductStudioRoute() {
@@ -48,10 +50,13 @@ function AppFrame() {
       {location.pathname !== '/' && <Link to="/" className="desktop-dashboard-link"><ArrowLeft size={16} />{language === 'vi' ? 'Về Dashboard' : 'Back to Dashboard'}</Link>}
       <span>FormaForgeDT</span>
     </nav>}
+    {isDesktop && <DesktopUpdater />}
     <PageTransition><Routes>
       <Route path="/" element={<PublicToolsPage />} />
       <Route path="/admin" element={<PublicToolsPage />} />
       <Route path="/downloads" element={<DownloadsPage />} />
+      <Route path="/makerworld" element={<Suspense fallback={<p role="status">Đang tải MakerWorld…</p>}><LazyMakerworld /></Suspense>} />
+      <Route path="/admin/makerworld" element={<Suspense fallback={<p role="status">Đang tải MakerWorld…</p>}><LazyMakerworld /></Suspense>} />
       <Route path="/clicker" element={<PublicClickerPage />} />
       <Route path="/Clicker-Generator" element={<ReferenceClickerPage />} />
       <Route path="/admin/clicker" element={<PublicAdminTool mode="clicker" />} />

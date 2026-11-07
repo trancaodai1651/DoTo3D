@@ -24,7 +24,7 @@ export function DownloadsPage() {
     extensionText: 'Extension đọc giá, phân loại, dịch và lưu sản phẩm từ các sàn Trung Quốc.',
     download: 'Tải xuống',
     release: 'Xem GitHub Releases',
-    note: 'Nếu asset chưa xuất hiện, release đang được GitHub Actions build. Hãy tải lại sau ít phút.',
+    note: 'Từ bản 0.1.19, ứng dụng thông báo bản mới và tự tải, xác minh, cài đặt khi bạn đồng ý. Bản cũ cần cài bản này một lần. Nếu asset chưa xuất hiện, hãy chờ GitHub Actions build xong.',
     back: 'Về trang chủ',
   } : {
     eyebrow: 'FORMAFORGE / DOWNLOADS',
@@ -38,7 +38,7 @@ export function DownloadsPage() {
     extensionText: 'Read prices, variants, translations and save products from Chinese marketplaces.',
     download: 'Download',
     release: 'Open GitHub Releases',
-    note: 'If an asset is not available yet, GitHub Actions is still building the release. Try again shortly.',
+    note: 'From 0.1.19, the app offers signed updates and downloads and installs them after your consent. Older versions need one manual upgrade. If an asset is unavailable, GitHub Actions is still building it.',
     back: 'Back home',
   };
 

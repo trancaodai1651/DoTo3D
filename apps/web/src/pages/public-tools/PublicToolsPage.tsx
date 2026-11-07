@@ -1,4 +1,4 @@
-import { ArrowRight, Box, CircuitBoard, Cuboid, FileBox, Flame, KeyRound, LampCeiling, Layers3, Palette, ScanLine, Shapes, Sparkles, SquareStack, Type, Truck, WandSparkles } from 'lucide-react';
+import { ArrowRight, Box, CircuitBoard, Cuboid, Download, FileBox, Flame, KeyRound, LampCeiling, Layers3, Palette, ScanLine, Shapes, Sparkles, SquareStack, Type, Truck, WandSparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useI18n } from '../../lib/i18n';
 import './public-tools.css';
@@ -13,6 +13,7 @@ type ToolCard = {
 };
 
 const tools: ToolCard[] = [
+  { to: '/makerworld', label: 'MakerWorld China', description: 'Browse China model links, choose print profiles and download 3MF files.', descriptionVi: 'Dán liên kết mẫu China, chọn cấu hình bàn in và tải file 3MF.', mark: 'MW', icon: Download },
   { to: '/product-studio', label: 'Product Studio', description: 'Design personalised products, QR codes, moulds, trays and boxes in English or Vietnamese.', descriptionVi: 'Thiết kế sản phẩm cá nhân hóa, QR, khuôn, khay và hộp bằng tiếng Việt hoặc tiếng Anh.', mark: 'PS', icon: Shapes },
   { to: '/Clicker-Generator', label: 'Clicker Generator', description: 'Prepare images and create printable clicker models.', mark: 'CG', icon: WandSparkles },
   { to: '/clicker', label: 'Clicker Lab', description: 'Turn images, SVG, icons and text into printable models.', mark: 'C', icon: WandSparkles },

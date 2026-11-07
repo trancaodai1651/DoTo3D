@@ -1,6 +1,8 @@
 use serde::Serialize;
 use std::{env, path::PathBuf, process::Command};
 use tauri_plugin_dialog::DialogExt;
+mod makerworld;
+mod updates;
 
 const MIN_HUNYUAN_VRAM_MB: u64 = 4 * 1024;
 const SAFE_HUNYUAN_VRAM_MB: u64 = 8 * 1024;
@@ -276,8 +278,13 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(updates::PendingUpdate::default())
         .invoke_handler(tauri::generate_handler![
             desktop_status,
+            makerworld::makerworld_request,
+            updates::check_desktop_update,
+            updates::install_desktop_update,
             save_export_file,
             hunyuan3d_status,
             hunyuan3d_launch

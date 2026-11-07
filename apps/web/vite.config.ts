@@ -14,4 +14,5 @@ export default defineConfig(({ mode }) => ({
       : '/',
   worker: { format: 'es', plugins: () => [manifoldCspPlugin()] },
   optimizeDeps: { exclude: ['manifold-3d'] },
+  server: { proxy: { '/api/makerworld': 'http://127.0.0.1:8787' } },
 }));

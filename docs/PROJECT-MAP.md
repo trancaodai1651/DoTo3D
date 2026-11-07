@@ -12,6 +12,7 @@
 | Product Studio | `/product-studio`, `/admin/product-studio` | `apps/web/src/pages/product-studio` | Bilingual personalised product generators, image/QR tools, batch plates and printable exports |
 | Parametric Model Maker | `/parametric-model-maker`, `/admin/parametric-model-maker` | `apps/web/src/pages/parametric-model-maker` | Wavy text, OpenSCAD, fonts, libraries and printable exports |
 | Price Reader | `/price-reader` | `apps/web/src/pages/price-reader` | Customer price reader |
+| MakerWorld China | `/makerworld`, `/admin/makerworld` | `apps/web/src/pages/makerworld` | China model metadata, print profiles, guides/materials and native 3MF downloads |
 | Hunyuan 3D | `/admin/hunyuan-3d` | `apps/web/src/pages/hunyuan-3d` | Desktop-only generation gate |
 | Split 3MF | `/admin/split-3mf` | `apps/web/src/pages/split-3mf` | Admin-only multi-color 3MF splitting and export |
 | MeKey Studio | `/admin/mekey-studio` | `apps/web/src/pages/mekey-studio` | Admin-only batch text keychain and multi-material 3MF workspace |
