@@ -108,6 +108,8 @@ describe('Pet clicker print geometry', () => {
       expect(single.match(/<item\s/g)).toHaveLength(1);
       expect(single).not.toMatch(/NaN|Infinity|z="-/);
       const config = JSON.parse(strFromU8(separate['Metadata/project_settings.config']));
+      expect(config.filament_start_gcode).toHaveLength(config.filament_colour.length);
+      expect(config.filament_end_gcode).toHaveLength(config.filament_colour.length);
       expect(config.filament_colour.length).toBeLessThanOrEqual(group === 'base' ? 2 : design.fourColors ? 4 : 5);
 
       const bytes = buildSTLPart(model.monochrome, group);
@@ -115,12 +117,22 @@ describe('Pet clicker print geometry', () => {
       const triangles = view.getUint32(80, true);
       expect(triangles).toBeGreaterThan(100);
       expect(bytes.length).toBe(84 + 50 * triangles);
+      const edgeCounts = new Map<string, number>();
       let floor = Infinity;
       for (let index = 0; index < triangles; index++) {
+        const points: string[] = [];
         for (let vertex = 0; vertex < 3; vertex++) {
-          floor = Math.min(floor, view.getFloat32(104 + index * 50 + vertex * 12, true));
+          const offset = 96 + index * 50 + vertex * 12;
+          const z = view.getFloat32(offset + 8, true);
+          floor = Math.min(floor, z);
+          points.push([view.getFloat32(offset, true), view.getFloat32(offset + 4, true), z].join(','));
+        }
+        for (let j = 0; j < 3; j++) {
+          const edge = [points[j], points[(j + 1) % 3]].sort().join('|');
+          edgeCounts.set(edge, (edgeCounts.get(edge) ?? 0) + 1);
         }
       }
+      expect([...edgeCounts].filter(([, count]) => count !== 2), pet + group + faceWidth).toEqual([]);
       expect(floor).toBeCloseTo(0, 5);
     }
   });

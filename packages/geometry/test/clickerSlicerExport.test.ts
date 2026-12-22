@@ -55,6 +55,10 @@ describe('Slicer-specific 3MF print placement', () => {
         const config = JSON.parse(strFromU8(archive['Metadata/project_settings.config']));
         const nozzleCount = target === 'flashforge' ? 4 : 1;
         expect(config.filament_colour).toHaveLength(colorCount);
+        if (target === 'bambu') {
+          expect(config.filament_start_gcode).toEqual(Array(colorCount).fill(''));
+          expect(config.filament_end_gcode).toEqual(Array(colorCount).fill(''));
+        }
         expect(config.nozzle_diameter).toHaveLength(nozzleCount);
         expect(config.printer_extruder_id).toEqual(Array.from({ length: nozzleCount }, (_, i) => String(i + 1)));
         expect(config.flush_multiplier).toEqual(Array(nozzleCount).fill('1'));

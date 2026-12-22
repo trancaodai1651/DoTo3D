@@ -107,7 +107,11 @@ export function buildPetClicker(
     // in the flat print face so that the expression survives a one-color print.
     const strokes = inlays.map(({ area, color }) => color === 'detailColor'
       ? track(area.subtract(offset(area, -0.48))) : area);
-    const relief = track(cap.subtract(extrude(union(...strokes), capTop - 0.4, capTop + 1)));
+    // Keep a solid border around recessed details. A groove ending exactly
+    // on the outside wall could otherwise leave two shells touching at an edge.
+    const inside = offset(face, -0.45);
+    const engraving = close(track(union(...strokes).intersect(inside)), 0.16);
+    const relief = track(cap.subtract(extrude(engraving, capTop - 0.4, capTop + 1)));
 
     const baseBottom = socket.boundingBox().min[2] - FLOOR;
     const rimTop = capTop - 2;
@@ -118,7 +122,7 @@ export function buildPetClicker(
     let plate = shell;
     if (lettering.length) {
       const letters = track(new wasm.CrossSection(lettering, 'NonZero'));
-      placed = track(offset(letters, 0.055).translate([0, textTop]));
+      placed = track(track(offset(letters, 0.055).simplify(0.008)).translate([0, textTop]));
       const cushion = offset(placed, 2.1);
       const spine = track(track(wasm.CrossSection.square([4, labelHeight + 4], true))
         .translate([0, textTop - labelHeight / 2 + 2]));
@@ -136,7 +140,9 @@ export function buildPetClicker(
     const bore = diskAtLoop(RING_BORE / 2);
     const neck = track(track(wasm.CrossSection.square([RING_BORE + 2 * WALL, loopY], true))
       .translate([0, loopY / 2]));
-    const perimeter = fill(close(union(plate, diskAtLoop(RING_BORE / 2 + WALL), neck), 1.2));
+    // Extrude only the tab. Duplicating the full plate here would introduce
+    // nearly coincident triangles after rounding the STL vertices to float32.
+    const perimeter = union(diskAtLoop(RING_BORE / 2 + WALL), neck);
     // The eyelet sits flush with the rim. Its 45° underside leaves room
     // behind the hole to thread a ring and grows out from the printed wall.
     const tab = track(extrude(perimeter, baseBottom, rimTop)

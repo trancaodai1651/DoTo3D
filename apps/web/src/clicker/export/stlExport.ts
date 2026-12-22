@@ -116,6 +116,10 @@ export function buildSTL(rawParts: ClickerPart[]): Uint8Array {
   return new Uint8Array(buffer);
 }
 
+function sameVertex(a: StlVertex, b: StlVertex) {
+  return a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+}
+
 /**
  * Build one printable STL from one logical part of the model.
  *
@@ -123,6 +127,7 @@ export function buildSTL(rawParts: ClickerPart[]): Uint8Array {
  * exports are normalized independently so each downloaded piece starts at
  * Z=0 and is centered on its own XY bounds.
  */
+
 export function buildSTLPart(rawParts: ClickerPart[], group: StlGroup): Uint8Array {
   const parts = rawParts.filter((part) => part.group === group).map(sanitizeMesh);
   let minZ = Infinity;
@@ -161,12 +166,11 @@ export function buildSTLPart(rawParts: ClickerPart[], group: StlGroup): Uint8Arr
       const sourceY = vp[index + 1];
       const sourceZ = vp[index + 2] - minZ;
 
-      // Flip the top onto its underside so it can be printed face-up as a
-      // separate piece, matching the orientation of the legacy combined STL.
+      // Flip the decorated top face onto the bed for the separate cap.
       return [
-        sourceX - centerX,
-        group === 'top' ? -sourceY + 2 * centerY : sourceY - centerY,
-        group === 'top' ? maxZ - sourceZ : sourceZ,
+        Math.fround(sourceX - centerX),
+        Math.fround(group === 'top' ? -sourceY + 2 * centerY : sourceY - centerY),
+        Math.fround(group === 'top' ? maxZ - sourceZ : sourceZ),
       ];
     };
 
@@ -174,12 +178,15 @@ export function buildSTLPart(rawParts: ClickerPart[], group: StlGroup): Uint8Arr
       const v1 = getVertex(tv[i]);
       const v2 = getVertex(tv[i + 1]);
       const v3 = getVertex(tv[i + 2]);
-
+      // STL stores float32 positions, without vertex IDs. A triangle whose
+      // vertices collapse on serialization would double-count its shared edge.
+      if (sameVertex(v1, v2) || sameVertex(v2, v3) || sameVertex(v3, v1)) continue;
       offset = writeStlTriangle(view, offset, v1, v2, v3);
     }
   }
 
-  return new Uint8Array(buffer);
+  view.setUint32(80, (offset - 84) / 50, true);
+  return new Uint8Array(buffer, 0, offset);
 }
 
 /**

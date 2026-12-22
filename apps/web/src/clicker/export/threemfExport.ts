@@ -182,6 +182,13 @@ export function buildThreeMF(rawParts: ClickerPart[], options: SlicerExportOptio
     filament_colour: colors.map(color => color.slice(0, 7)),
     filament_type: colors.map(() => 'PLA'),
     filament_diameter: colors.map(() => '1.75'),
+    // Bambu Studio 2.9 indexes these hooks by the first/last active tool,
+    // which need not be slot 1 on a face-down multicolor print. Keep one
+    // empty entry per final slot. No machine commands are embedded.
+    ...(options.target === 'bambu' ? {
+      filament_start_gcode: colors.map(() => ''),
+      filament_end_gcode: colors.map(() => ''),
+    } : {}),
     // Do not inherit a stale default matrix from the user's previous project.
     // Flashforge validates N² entries per nozzle against the final RGB palette.
     ...buildFlushSettings(colors.length, profile.nozzleCount),

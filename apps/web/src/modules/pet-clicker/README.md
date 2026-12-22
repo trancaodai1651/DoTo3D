@@ -1,6 +1,6 @@
 # Clicker Móc Khóa Thú
 
-Mở **Clicker Móc Khóa Thú** trên Dashboard hoặc vào `/#/pet-clicker`. Bản 0.1.21 dựng lại mẫu theo [bốn thành phẩm](https://www.tiktok.com/@dinostudio_in3d/video/7716922827869572372) và [quy trình làm mẫu dê](https://www.tiktok.com/@dinostudio_in3d/video/7715807824634187009). Đây là bản dựng theo hình quan sát được. Video không cung cấp CAD hay kích thước đo thực tế.
+Mở **Clicker Móc Khóa Thú** trên Dashboard hoặc vào `/#/pet-clicker`. Bản 0.1.22 dựng lại mẫu theo [bốn thành phẩm](https://www.tiktok.com/@dinostudio_in3d/video/7716922827869572372) và [quy trình làm mẫu dê](https://www.tiktok.com/@dinostudio_in3d/video/7715807824634187009). Đây là bản dựng theo hình quan sát được. Video không cung cấp CAD hay kích thước đo thực tế.
 
 ## Chọn mẫu
 
