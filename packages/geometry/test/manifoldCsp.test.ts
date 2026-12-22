@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { cspSafeManifold } from "../../../apps/web/build/manifoldCspPlugin";
 
 it("runs real Manifold geometry and callback bindings with string code generation disabled", () => {
-  const dir = mkdtempSync(join(tmpdir(), "formaforge-csp-"));
+  const dir = mkdtempSync(join(tmpdir(), "doto3d-csp-"));
   try {
     const source = readFileSync(
       resolve("../../apps/web/node_modules/manifold-3d/manifold.js"),
@@ -45,7 +45,7 @@ it("runs real Manifold geometry and callback bindings with string code generatio
     const target = resolve(dir);
     if (
       dirname(target) !== resolve(tmpdir()) ||
-      !basename(target).startsWith("formaforge-csp-")
+      !basename(target).startsWith("doto3d-csp-")
     )
       throw new Error("Unexpected CSP test scratch path");
     rmSync(target, { recursive: true, force: true });

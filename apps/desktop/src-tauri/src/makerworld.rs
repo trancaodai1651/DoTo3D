@@ -15,7 +15,7 @@ fn positive_id(value: &Value, field: &str) -> Result<u64, String> {
 }
 fn client() -> Result<Client, String> {
     Client::builder()
-        .user_agent("FormaForgeDT/0.1.19")
+        .user_agent("DoTo3D/0.1.19")
         .timeout(Duration::from_secs(180))
         .redirect(Policy::none())
         .build()

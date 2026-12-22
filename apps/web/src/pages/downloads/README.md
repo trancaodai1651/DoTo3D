@@ -1,9 +1,6 @@
-# Downloads page
+# Downloads
 
-Trang tải public cho web release, Windows installer, macOS DMG và Chrome extension. React/TypeScript + CSS Tahoe; binary được build và lưu trong GitHub Releases, không nằm trong Git source.
+Trang tải ứng dụng DoTo3D Desktop chính thức từ GitHub Releases:
 
-Stable asset names:
-
-- `FormaForgeDT-Windows-x64.exe`
-- `FormaForgeDT-macOS-universal.dmg` (Intel + Apple Silicon)
-- `FormaForgeDT-Market-Reader.zip`
+- `DoTo3D-Windows-x64.exe`
+- `DoTo3D-macOS-universal.dmg`

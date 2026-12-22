@@ -2,12 +2,12 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export async function createUpdaterManifest(directory, version, repository = 'trancaodai1651/FormaForgeDT') {
+export async function createUpdaterManifest(directory, version, repository = 'trancaodai1651/DoTo3D') {
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Release version must be stable semver');
   const platforms = {};
   for (const [asset, targets] of [
-    ['FormaForgeDT-Windows-x64.exe', ['windows-x86_64']],
-    ['FormaForgeDT-macOS-universal.app.tar.gz', ['darwin-aarch64', 'darwin-x86_64']],
+    ['DoTo3D-Windows-x64.exe', ['windows-x86_64']],
+    ['DoTo3D-macOS-universal.app.tar.gz', ['darwin-aarch64', 'darwin-x86_64']],
   ]) {
     const file = await readFile(resolve(directory, asset));
     const signature = (await readFile(resolve(directory, `${asset}.sig`), 'utf8')).trim();

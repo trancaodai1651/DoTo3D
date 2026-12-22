@@ -753,7 +753,7 @@ void buildBlocksLegacy;
 void makeStraightModuleBase;
 
 /**
- * Connector-aware blocks implementation for FormaForgeDT:
+ * Connector-aware blocks implementation for DoTo3D:
  * - one connector-aware asset per printed block;
  * - no artificial floor or side rails;
  * - the supplied keycap shell/stem remains the source shape;

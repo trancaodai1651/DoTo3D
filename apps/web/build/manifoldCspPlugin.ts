@@ -80,7 +80,7 @@ export function cspSafeManifold(source: string) {
 
 export function manifoldCspPlugin(): Plugin {
   return {
-    name: "formaforge-manifold-static-bindings",
+    name: "doto3d-manifold-static-bindings",
     enforce: "pre",
     transform(code, id) {
       if (!/[/\\]manifold-3d[/\\]manifold\.js(?:\?.*)?$/.test(id)) return null;

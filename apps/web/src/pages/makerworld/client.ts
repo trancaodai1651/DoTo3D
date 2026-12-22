@@ -24,7 +24,7 @@ export async function makerworldRequest<T>(action: 'stats' | 'resolve' | 'downlo
   let response: Response;
   try {
     response = await fetch(`${base}/api/makerworld/${action}`, { method: action === 'stats' ? 'GET' : 'POST', headers: { 'Content-Type': 'application/json' }, body: action === 'stats' ? undefined : JSON.stringify(payload), signal: AbortSignal.timeout(action === 'download' ? 180_000 : 40_000) });
-  } catch { throw new Error('Không kết nối được API MakerWorld. Hãy mở ứng dụng desktop hoặc khởi động API của FormaForgeDT.'); }
+  } catch { throw new Error('Không kết nối được API MakerWorld. Hãy mở ứng dụng desktop hoặc khởi động API của DoTo3D.'); }
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
     throw new Error(typeof error.detail === 'string' ? error.detail : `API MakerWorld trả lỗi ${response.status}.`);
@@ -36,7 +36,7 @@ export async function makerworldRequest<T>(action: 'stats' | 'resolve' | 'downlo
     const { downloadFile } = await import('../../lib/downloadFile');
     return await downloadFile(blob, `makerworld-${payload.model_id}-${payload.profile_id}.3mf`) as T;
   }
-  if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Phiên web cần API FormaForgeDT được cấu hình. Bạn có thể tải ngay bằng ứng dụng desktop.');
+  if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Phiên web cần API DoTo3D được cấu hình. Bạn có thể tải ngay bằng ứng dụng desktop.');
   return response.json() as Promise<T>;
 }
 

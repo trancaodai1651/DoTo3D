@@ -11,7 +11,7 @@ function rgbHex(rgb: [number, number, number]): string {
 
 export function renderSvgLayers(settings: SvgLayersSettings): string {
   return `<div class="svg-layers-shell">
-    <header class="svg-layers-topbar"><a class="svg-layers-back" href="#/admin">← ${tx('Dashboard', 'Bảng điều khiển')}</a><div class="svg-layers-brand"><span class="svg-layers-mark">S</span><div><span>FORMAFORGE / CLICKER</span><strong>${tx('SVG Layers', 'Tách lớp SVG')}</strong></div></div><div class="svg-layers-badge">${tx('Admin workspace', 'Workspace admin')}</div></header>
+    <header class="svg-layers-topbar"><a class="svg-layers-back" href="#/admin">← ${tx('Dashboard', 'Bảng điều khiển')}</a><div class="svg-layers-brand"><span class="svg-layers-mark">S</span><div><span>DOTO3D / CLICKER</span><strong>${tx('SVG Layers', 'Tách lớp SVG')}</strong></div></div><div class="svg-layers-badge">${tx('Admin workspace', 'Workspace admin')}</div></header>
     <main class="svg-layers-main">
       <section class="svg-layers-stage"><div id="svgLayersViewport" class="svg-layers-viewport"></div><div id="svgLayersEmpty" class="svg-layers-empty"><div class="svg-layers-empty-mark">S</div><h2>${tx('Separate one SVG into printable layers', 'Tách một SVG thành các lớp có thể in')}</h2><p>${tx('Import an SVG, then click the head and petals to assign them to Top or Base.', 'Nhập SVG, sau đó bấm vào phần đầu và cánh hoa để gán làm Top hoặc Base.')}</p></div><div id="svgLayersStatus" class="svg-layers-status">${tx('Waiting for an SVG', 'Đang chờ tệp SVG')}</div></section>
       <aside class="svg-layers-sidebar">

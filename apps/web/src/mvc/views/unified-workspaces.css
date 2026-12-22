@@ -1,0 +1,187 @@
+/* ==========================================================================
+   DoTo3D — Unified Workspace Harmonization Layer
+   Aligns all remaining isolated 3D/CAD modules onto the single --ff-*
+   design system tokens and guarantees full-viewport sizing beneath .ff-topbar.
+   ========================================================================== */
+
+:root,
+:root[data-theme='dark'] {
+  --bg: var(--ff-bg) !important;
+  --panel: var(--ff-surface);
+  --panel-2: var(--ff-surface-elevated);
+  --line: var(--ff-border) !important;
+  --line-strong: var(--ff-border-strong) !important;
+  --text: var(--ff-text) !important;
+  --muted: var(--ff-text-secondary) !important;
+  --accent: var(--ff-primary) !important;
+  --accent-strong: var(--ff-primary-light) !important;
+  --accent-text: #ffffff;
+  --accent-2: var(--ff-success);
+}
+
+:root[data-theme='light'] {
+  --bg: var(--ff-bg) !important;
+  --panel: var(--ff-surface);
+  --panel-2: var(--ff-surface-elevated);
+  --line: var(--ff-border) !important;
+  --line-strong: var(--ff-border-strong) !important;
+  --text: var(--ff-text) !important;
+  --muted: var(--ff-text-secondary) !important;
+  --accent: var(--ff-primary) !important;
+  --accent-strong: var(--ff-primary-hover) !important;
+  --accent-text: #ffffff;
+  --accent-2: var(--ff-success);
+}
+
+.ff-app-shell.desktop-app-shell {
+  --desktop-nav-height: var(--ff-topbar-height);
+  padding-top: var(--ff-topbar-height);
+}
+
+.ff-app-shell .ff-app-content {
+  min-height: calc(100dvh - var(--ff-topbar-height));
+  position: relative;
+}
+
+.ff-app-shell .ff-module-host {
+  min-height: inherit;
+}
+
+.ff-app-shell .public-clicker-page-shell,
+.ff-app-shell .admin-native-workspace.public-tool-workspace {
+  --accent: var(--ff-primary);
+  --accent-hover: var(--ff-primary-hover);
+  top: var(--ff-topbar-height);
+  height: calc(100dvh - var(--ff-topbar-height));
+  background: var(--ff-bg);
+}
+
+.ff-app-shell .public-clicker-page-shell .admin-native-workspace {
+  --accent: var(--ff-primary);
+  --accent-hover: var(--ff-primary-hover);
+}
+
+.ff-app-shell .public-clicker-page-shell > .admin-native-workspace.public-tool-workspace {
+  top: 0;
+  height: 100%;
+}
+
+.ff-app-shell .public-clicker-download-bar,
+.ff-app-shell .reference-utility-bar {
+  background: var(--ff-surface);
+  border-bottom: 1px solid var(--ff-border);
+  color: var(--ff-text-secondary);
+}
+
+.ff-app-shell .admin-tool-page,
+.ff-app-shell .reference-clicker-page {
+  height: calc(100dvh - var(--ff-topbar-height));
+  min-height: 0;
+  background: var(--ff-bg);
+}
+
+.ff-app-shell .mekey-shell,
+.ff-app-shell .flex-lamp-app {
+  height: calc(100dvh - var(--ff-topbar-height));
+  max-height: calc(100dvh - var(--ff-topbar-height));
+  min-height: 540px;
+}
+
+.ff-app-shell .pmm-page {
+  min-height: calc(100dvh - var(--ff-topbar-height));
+}
+
+/* Harmonize Flex Lamp */
+.ff-app-shell .flex-lamp-app,
+.ff-app-shell .flex-lamp-chooser {
+  --lamp-bg: var(--ff-bg);
+  --lamp-surface: var(--ff-surface);
+  --lamp-raised: var(--ff-surface-elevated);
+  --lamp-accent: var(--ff-primary);
+  --lamp-accent-ink: #ffffff;
+  --lamp-text: var(--ff-text);
+  --lamp-muted: var(--ff-text-secondary);
+  font-family: var(--ff-font-sans);
+  background: var(--ff-bg);
+  color: var(--ff-text);
+}
+
+/* Harmonize MeKey Studio */
+.ff-app-shell .mekey-shell {
+  --accent: var(--ff-primary);
+  --accent-hover: var(--ff-primary-hover);
+  --line: var(--ff-border);
+  --panel: var(--ff-surface);
+  --panel-soft: var(--ff-surface-elevated);
+  --stage: var(--ff-bg);
+  --ink: var(--ff-text);
+  --muted: var(--ff-text-secondary);
+  font-family: var(--ff-font-sans);
+}
+
+.ff-app-shell .mekey-header {
+  padding: 0 16px;
+  background: var(--ff-surface);
+  border-bottom: 1px solid var(--ff-border);
+}
+
+.ff-app-shell .mekey-header-actions button,
+.ff-app-shell .mekey-header-actions button:nth-last-child(-n+2) {
+  width: auto;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--ff-radius-sm);
+  border: 1px solid var(--ff-border);
+  background: var(--ff-surface-elevated);
+  color: var(--ff-text-secondary);
+}
+
+.ff-app-shell .mekey-header-actions button:hover {
+  border-color: var(--ff-primary-border);
+  background: var(--ff-primary-soft);
+  color: var(--ff-text);
+}
+
+.ff-app-shell .mekey-library .print {
+  background: linear-gradient(135deg, var(--ff-primary), var(--ff-cyan));
+}
+
+.ff-app-shell .mekey-stage button {
+  color: var(--ff-text);
+}
+
+/* Harmonize Parametric Model Maker */
+.ff-app-shell .pmm-page,
+.ff-app-shell .pmm-shell {
+  font-family: var(--ff-font-sans);
+}
+
+/* Harmonize Desktop Download Button & Updater */
+.ff-app-shell .desktop-download-button {
+  border-color: var(--ff-primary-border);
+  background: var(--ff-primary-soft);
+  color: var(--ff-primary-light);
+  border-radius: var(--ff-radius-sm);
+  font-family: var(--ff-font-sans);
+}
+
+.ff-app-shell .desktop-download-button:hover {
+  background: var(--ff-primary);
+  color: #ffffff;
+}
+
+.ff-app-shell .desktop-update {
+  top: calc(var(--ff-topbar-height) + 10px);
+}
+
+.ff-app-shell input[type='range'] {
+  accent-color: var(--ff-primary);
+}
+
+@media (max-width: 900px) {
+  .ff-app-shell .mekey-shell {
+    height: auto;
+    max-height: none;
+    overflow: auto;
+  }
+}

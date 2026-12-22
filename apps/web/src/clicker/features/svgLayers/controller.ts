@@ -40,7 +40,7 @@ class SvgLayersControllerImpl implements SvgLayersController {
 
   start() {
     const doc = getClickerDocument();
-    doc.title = tx('SVG Layers · FormaForgeDT', 'Tách lớp SVG · FormaForgeDT');
+    doc.title = tx('SVG Layers · DoTo3D', 'Tách lớp SVG · DoTo3D');
     doc.documentElement.setAttribute('data-theme', 'dark');
     doc.body.innerHTML = renderSvgLayers(this.settings);
     this.viewport = doc.getElementById('svgLayersViewport');

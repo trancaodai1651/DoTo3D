@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, CircleDot, Coffee, Copy, Download, Languages, Layers3, LockKeyhole, Moon, Plus, Redo2, Rotate3d, Ruler, Search, Star, Sun, Trash2, Type, ZoomIn, ZoomOut } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ArrowLeft, CircleDot, Coffee, Copy, Download, Layers3, LockKeyhole, Plus, Redo2, Rotate3d, Ruler, Search, Star, Trash2, Type, ZoomIn, ZoomOut } from 'lucide-react';
+import { useI18n } from '../../lib/i18n';
+import { useAppShellController } from '../../mvc/controllers/useAppShellController';
 import type { FontOption } from '../../clicker/image/letter';
 import { FONT_OPTIONS, loadBundledFonts } from '../../clicker/image/letter';
 import { downloadThreeMF } from '../../clicker/export';
@@ -64,8 +65,10 @@ function FontPicker({ fonts, value, favorites, onFavorite, onChange }: { fonts: 
 }
 
 export function MekeyStudioPage() {
-  const [language, setLanguage] = useState<MekeyLanguage>('en');
-  const [dark, setDark] = useState(false);
+  const { language: globalLanguage } = useI18n();
+  const { theme } = useAppShellController();
+  const language: MekeyLanguage = globalLanguage === 'vi' ? 'vi' : 'en';
+  const dark = theme === 'dark';
   const [tab, setTab] = useState<MekeyTab>('text');
   const [designs, setDesigns] = useState<MekeyDesign[]>(() => [createMekeyDesign()]);
   const [selectedId, setSelectedId] = useState(() => designs[0].id);
@@ -102,7 +105,7 @@ export function MekeyStudioPage() {
   useEffect(() => {
     if (!viewportRef.current) return;
     const viewer = createViewer(viewportRef.current);
-    viewer.setGridPalette(0xc85a2b, 0xd3cec7);
+    viewer.setGridPalette(0x3b82f6, dark ? 0x334155 : 0xcbd5e1);
     viewer.setReferenceRendering(true);
     viewerRef.current = viewer;
     const worker = new Worker(new URL('./geometry.worker.ts', import.meta.url), { type: 'module' });
@@ -137,7 +140,7 @@ export function MekeyStudioPage() {
     setStatus(printMode ? 'Arranging print bed…' : 'Building printable layers…');
     workerRef.current.postMessage(buildRequest(id, printMode ? designs : [selected], printMode));
   }, [selected, designs, fonts, printMode, buildRequest]);
-  useEffect(() => { viewerRef.current?.setTheme(dark ? 'dark' : 'light'); viewerRef.current?.setGridPalette(0xc85a2b, dark ? 0x444146 : 0xd3cec7); }, [dark]);
+  useEffect(() => { viewerRef.current?.setTheme(dark ? 'dark' : 'light'); viewerRef.current?.setGridPalette(0x3b82f6, dark ? 0x334155 : 0xcbd5e1); }, [dark]);
   useEffect(() => {
     orbitRef.current = orbit;
     viewerRef.current?.setOrbitMode(orbit);
@@ -167,14 +170,14 @@ export function MekeyStudioPage() {
 
   if (!selected) return null;
   return <div className={`mekey-shell ${dark ? 'dark' : ''}`}>
-    <header className="mekey-header"><div className="mekey-brand"><Link to="/admin">Mekey3D</Link><span>Studio</span></div><div className="mekey-header-actions"><button onClick={() => setAbout(true)}><Coffee size={15} /> Author</button><button onClick={() => setLanguage((value) => value === 'en' ? 'vi' : 'en')}><Languages size={15} /> {language === 'en' ? 'EN' : 'VN'}</button><button aria-label={dark ? 'Switch to Light Mode' : 'Switch to Dark Mode'} onClick={() => setDark((value) => !value)}>{dark ? <Sun size={16} /> : <Moon size={16} />}</button><button aria-label="Reset to initial settings" onClick={reset}><Redo2 size={16} /></button></div></header>
+    <header className="mekey-header"><div className="mekey-brand"><strong>MeKey Studio</strong><span>3MF Batch</span></div><div className="mekey-header-actions"><button type="button" onClick={() => setAbout(true)}><Coffee size={15} /> {language === 'vi' ? 'Thông tin' : 'Info'}</button><button type="button" aria-label={language === 'vi' ? 'Đặt lại thiết kế' : 'Reset to initial settings'} onClick={reset}><Redo2 size={15} /> {language === 'vi' ? 'Đặt lại' : 'Reset'}</button></div></header>
     <main className={`mekey-main ${printMode ? 'print-mode' : ''}`}>
       {!printMode && <aside className="mekey-library"><div className="mekey-library-tools"><label><Search size={15} /><input value={search} placeholder={t.search} onChange={(event) => setSearch(event.target.value)} /></label><button className="primary" onClick={() => setAddNames(true)}><Plus size={16} /> {t.add}</button></div><div className="mekey-design-list">{filtered.map((design) => <button key={design.id} aria-label={`Design: ${design.text}`} className={`mekey-design-card ${design.id === selectedId ? 'active' : ''}`} onClick={() => setSelectedId(design.id)}><span style={{ fontFamily: design.fontId.replace('bundled-', ''), WebkitTextStrokeColor: design.borders.filter((layer) => layer.enabled).at(-1)?.color }}>{design.text}</span><small>{design.textSizeMm}px · {design.borders.filter((item) => item.enabled).length} border layer</small><div className="mekey-card-actions"><i title="Duplicate" onClick={(event) => { event.stopPropagation(); const copy = { ...design, id: crypto.randomUUID(), text: `${design.text} copy`, borders: design.borders.map((item) => ({ ...item })), rings: design.rings.map((item) => ({ ...item })) as MekeyDesign['rings'] }; setDesigns((current) => [...current, copy]); }}><Copy size={13} /></i>{designs.length > 1 && <i title="Delete" onClick={(event) => { event.stopPropagation(); setDesigns((current) => current.filter((item) => item.id !== design.id)); if (selectedId === design.id) setSelectedId(designs.find((item) => item.id !== design.id)!.id); }}><Trash2 size={13} /></i>}</div></button>)}</div><footer><span>Total: {designs.length} design models</span><button className="print" onClick={() => { setPrintMode(true); setOrbit(false); }}>{t.create}</button></footer></aside>}
       <section className="mekey-stage"><div ref={viewportRef} className="mekey-viewport" />{printMode && <div className="mekey-bed-outline" style={{ aspectRatio: `${bed.width}/${bed.depth}` }} />}{showRuler && !printMode && <div className="mekey-measure"><span>{selected.textSizeMm.toFixed(0)} mm</span><i /><span>{(selected.textSizeMm * .46).toFixed(1)} mm</span></div>}<div className="mekey-stage-top">{printMode ? <button onClick={() => { setPrintMode(false); setOrbit(false); }}><ArrowLeft size={15} /> {t.back}</button> : <><button onClick={() => setIndividual((value) => !value)}><LockKeyhole size={14} /> {individual ? t.exit : t.edit}</button><button className={showRuler ? 'active' : ''} onClick={() => setShowRuler((value) => !value)}><Ruler size={15} /> {t.ruler}</button></>}</div><div className="mekey-camera"><button onClick={() => setOrbit((value) => !value)}><Rotate3d size={15} /> {orbit ? 'Top View' : '3D Orbit'}</button><button aria-label="Zoom In" onClick={() => viewerRef.current?.zoom(.8)}><ZoomIn size={16} /></button><button aria-label="Zoom Out" onClick={() => viewerRef.current?.zoom(1.25)}><ZoomOut size={16} /></button><button aria-label="Reset View" onClick={() => viewerRef.current?.resetCamera()}><Redo2 size={16} /></button></div><div className="mekey-status">{status}</div><button className="mekey-download" onClick={() => download(printMode)}><Download size={16} /> {printMode ? t.bedDownload : t.download}</button></section>
       {printMode ? <PrintControls printer={printer} setPrinter={setPrinter} customBed={customBed} setCustomBed={setCustomBed} bed={bed} partSpacing={partSpacing} setPartSpacing={setPartSpacing} bedMargin={bedMargin} setBedMargin={setBedMargin} /> : <EditorControls tab={tab} setTab={setTab} t={t} selected={selected} fonts={fonts} favorites={favorites} toggleFavorite={toggleFavorite} update={update} updateBorder={updateBorder} updateRing={updateRing} />}
     </main>
     {addNames && <div className="mekey-modal" role="dialog" aria-modal="true"><div className="mekey-add-modal"><button className="close" onClick={() => setAddNames(false)}>×</button><h3>Add New Names (1 or more)</h3><p>Enter a list of names to create. Enter one name or multiple names, one per line:</p><textarea autoFocus placeholder={'Nguyễn Văn A\nTrần Thị B\nLê Văn C'} value={namesDraft} onChange={(event) => setNamesDraft(event.target.value)} /><footer><button onClick={() => setAddNames(false)}>Cancel</button><button className="primary" disabled={!namesDraft.trim()} onClick={createNames}>Create / Add Names</button></footer></div></div>}
-    {about && <div className="mekey-modal" role="dialog" aria-modal="true"><div className="mekey-author-modal"><button className="close" onClick={() => setAbout(false)}>×</button><h2>Author Info & Project Collaboration</h2><div className="mekey-avatar">M3D</div><h3>Mekey3D inspiration 🇻🇳</h3><p>This admin workspace recreates the rapid batch nametag and keychain workflow of Mekey3D inside FormaForgeDT.</p><p>The geometry worker and multi-material export are implemented locally for FormaForgeDT. Visit the original project for its author information and support links.</p><a href="https://mekey3d.vercel.app/" target="_blank" rel="noreferrer">Open original Mekey3D</a></div></div>}
+    {about && <div className="mekey-modal" role="dialog" aria-modal="true"><div className="mekey-author-modal"><button className="close" onClick={() => setAbout(false)}>×</button><h2>Author Info & Project Collaboration</h2><div className="mekey-avatar">M3D</div><h3>Mekey3D inspiration 🇻🇳</h3><p>This admin workspace recreates the rapid batch nametag and keychain workflow of Mekey3D inside DoTo3D.</p><p>The geometry worker and multi-material export are implemented locally for DoTo3D. Visit the original project for its author information and support links.</p><a href="https://mekey3d.vercel.app/" target="_blank" rel="noreferrer">Open original Mekey3D</a></div></div>}
   </div>;
 }
 

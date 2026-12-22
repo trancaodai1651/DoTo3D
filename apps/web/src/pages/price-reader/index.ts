@@ -1,1 +1,0 @@
-export { PriceReaderPage } from '../../PriceReaderPage';

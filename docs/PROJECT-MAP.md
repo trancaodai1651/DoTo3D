@@ -1,35 +1,28 @@
 # Project map
 
-## Runtime surfaces
+## Isolated Page Modules (`apps/web/src/modules/`)
 
-| Khu vực | Route chính | Boundary | Ghi chú |
+| Module | Route chính | Boundary | Ghi chú |
 | --- | --- | --- | --- |
-| Storefront | `/`, `/products`, `/customize/*` | `apps/web/src/pages/storefront` | Catalog, cart, checkout |
-| Module Studio | `/module-studio/*` | `apps/web/src/pages/module-studio` | Lắp module đèn, sketch |
-| Clicker tools | `/admin/clicker`, `/admin/flex-*` | `apps/web/src/pages/clicker` | Image, blocks, keychain, organizer |
-| Flex Lamp | `/admin/flex-lamp` | `apps/web/src/pages/flex-lamp` | Lamp geometry workspace |
-| Paramacraft | `/paramacraft*`, `/admin/paramacraft` | `apps/web/src/pages/paramacraft` | Parametric editor |
-| Product Studio | `/product-studio`, `/admin/product-studio` | `apps/web/src/pages/product-studio` | Bilingual personalised product generators, image/QR tools, batch plates and printable exports |
-| Parametric Model Maker | `/parametric-model-maker`, `/admin/parametric-model-maker` | `apps/web/src/pages/parametric-model-maker` | Wavy text, OpenSCAD, fonts, libraries and printable exports |
-| Price Reader | `/price-reader` | `apps/web/src/pages/price-reader` | Customer price reader |
-| MakerWorld China | `/makerworld`, `/admin/makerworld` | `apps/web/src/pages/makerworld` | China model metadata, print profiles, guides/materials and native 3MF downloads |
-| Hunyuan 3D | `/admin/hunyuan-3d` | `apps/web/src/pages/hunyuan-3d` | Desktop-only generation gate |
-| Split 3MF | `/admin/split-3mf` | `apps/web/src/pages/split-3mf` | Admin-only multi-color 3MF splitting and export |
-| MeKey Studio | `/admin/mekey-studio` | `apps/web/src/pages/mekey-studio` | Admin-only batch text keychain and multi-material 3MF workspace |
-| Downloads | `/downloads` | `apps/web/src/pages/downloads` | Web/desktop/extension links |
+| Auth | `/login` | `apps/web/src/modules/auth` | Đăng nhập bảo vệ toàn hệ thống |
+| Dashboard | `/` | `apps/web/src/modules/dashboard` | Bảng điều khiển tìm kiếm & phân loại module |
+| Downloads | `/downloads` | `apps/web/src/modules/downloads` | Bộ cài Desktop Windows/macOS |
+| MakerWorld China | `/makerworld` | `apps/web/src/modules/makerworld` | Xem cấu hình bàn in và tải file 3MF |
+| Clicker Lab | `/clicker` | `apps/web/src/modules/clicker-lab` | Tạo clicker MX từ ảnh/SVG/icon/chữ |
+| Clicker Generator | `/Clicker-Generator` | `apps/web/src/modules/clicker-generator` | Giao diện chuẩn Clicker Generator |
+| MeKey Studio | `/mekey-studio` | `apps/web/src/modules/mekey-studio` | Tạo hàng loạt móc khóa chữ đa màu 3MF |
+| Multi Color | `/multi-color` | `apps/web/src/modules/multi-color` | Tách ảnh màu phẳng thành lớp AMS |
+| SVG Layers | `/svg-layers` | `apps/web/src/modules/svg-layers` | Dựng khối các lớp vector SVG |
+| Image Vectorizer | `/image-vectorizer` | `apps/web/src/modules/image-vectorizer` | Chuyển ảnh bitmap sang vector SVG |
+| Flex Keychain | `/flex-keychain` | `apps/web/src/modules/flex-keychain` | Móc khóa chữ khớp nối |
+| Flex Organizer | `/flex-organizer` | `apps/web/src/modules/flex-organizer` | Khay chia ngăn theo kích thước mm |
+| Flex Lamp | `/flex-lamp` | `apps/web/src/modules/flex-lamp` | Chao đèn từ hoa văn, ảnh hoặc model 3D |
+| Model Maker | `/parametric-model-maker` | `apps/web/src/modules/parametric-model-maker` | Chữ lượn sóng, OpenSCAD, font và xuất 3MF/STL |
 
 ## Data and build
 
-- `apps/web`: React, TypeScript, Vite, Three.js, Supabase client.
-- `apps/desktop`: Tauri 2 shell, Rust commands, web frontend bundled into NSIS/DMG.
-- `services/api`: API service, TypeScript and Drizzle/Supabase integrations.
-- `extensions/forma-forge-market-reader`: Chrome Manifest V3, vanilla TypeScript/JavaScript.
+- `apps/web`: React, TypeScript, Vite, Three.js, Manifold WASM.
+- `apps/desktop`: Tauri 2 shell, Rust commands, NSIS/DMG packaging.
+- `services/api`: Fastify Modular MVC API service.
 - `packages/*`: shared types and geometry engines.
-- `supabase/migrations`: SQL schema, RLS policies and data migrations.
-
-## Token-saving search
-
-```powershell
-rg -n "route|export|generate|download|STL|ThreeMF|Paramacraft" apps/web/src/pages apps/web/src/clicker apps/web/src/moduleStudio
-rg -n "tauri|bundle|nsis|dmg|release" apps/desktop .github/workflows
-```
+- `supabase/migrations`: SQL schema and RLS policies.

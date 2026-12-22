@@ -86,19 +86,28 @@ export function createUi(
   bindTextEvents(cb);
 
   // 4. KHá»žI Táº O MODAL
-  if (getClickerDocument().documentElement.dataset.embed !== 'formaforge') setupWelcomeModal();
+  if (getClickerDocument().documentElement.dataset.embed !== 'doto3d') setupWelcomeModal();
   $('helpToggle')?.addEventListener('click', showTutorialPrompt);
 
   // 5. HÃ€M UPDATE STATE THáº¦N THÃNH
   function update(state: UiState) {
+    if (!getClickerDocument().getElementById('layout')) return;
     const flatKeychain = isFlatKeychainMode(state);
     updateExtrudeLayers(state);
-    $<HTMLSelectElement>('exportSlicer').value = state.slicerExport.target;
-    $<HTMLSelectElement>('exportTopOrientation').value = state.slicerExport.topOrientation;
-    $<HTMLSelectElement>('exportSupports').value = state.slicerExport.supports;
+    const exportSlicerEl = $<HTMLSelectElement>('exportSlicer');
+    if (exportSlicerEl) exportSlicerEl.value = state.slicerExport.target;
+    const exportTopEl = $<HTMLSelectElement>('exportTopOrientation');
+    if (exportTopEl) exportTopEl.value = state.slicerExport.topOrientation;
+    const exportSupportsEl = $<HTMLSelectElement>('exportSupports');
+    if (exportSupportsEl) exportSupportsEl.value = state.slicerExport.supports;
     const profile = slicerProfiles[state.slicerExport.target];
-    $('exportSlicerHint').textContent = `${profile.model}, 0.4 mm compatibility preset. Open as a project to retain colors and supports, then select your actual printer/nozzle. These settings apply to 3MF.`;
-    statusEl.innerHTML = (state.building ? '<span class="spinner"></span> ' : '') + state.status;
+    const exportHintEl = $('exportSlicerHint');
+    if (exportHintEl) {
+      exportHintEl.textContent = `${profile.model}, 0.4 mm compatibility preset. Open as a project to retain colors and supports, then select your actual printer/nozzle. These settings apply to 3MF.`;
+    }
+    if (statusEl) {
+      statusEl.innerHTML = (state.building ? '<span class="spinner"></span> ' : '') + state.status;
+    }
     
     const setVal = (id: string, text: string) => { const el = getClickerDocument().getElementById(id) as HTMLInputElement | null; if (el && getClickerDocument().activeElement !== el) el.value = text; };
     

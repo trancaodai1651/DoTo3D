@@ -211,5 +211,5 @@ export function applyParameters(
         throw new Error(`Vector không hợp lệ: ${key}`);
       return `${key} = ${JSON.stringify(value)};`;
     });
-  return `${source}\n// FormaForgeDT customizer overrides\n${declarations.join("\n")}\n`;
+  return `${source}\n// DoTo3D customizer overrides\n${declarations.join("\n")}\n`;
 }

@@ -1,0 +1,97 @@
+# HANDOVER.md — Tài liệu Bàn giao Dự án DoTo3D
+
+> **Ngày cập nhật:** 2026-12-22
+>
+> **Tên hệ thống:** DoTo3D — Modular MVC 3D Studio & Parametric Toolbox
+>
+> **Kiến trúc:** Monorepo (pnpm workspaces) · React 19 + TypeScript + Vite + Three.js + Manifold WASM + Fastify MVC + Tauri 2 Desktop
+
+---
+
+## 1. Thông tin đăng nhập mặc định
+
+- **Trang đăng nhập:** `/#/login` (tự động chuyển hướng mọi route khi chưa đăng nhập)
+- **Tài khoản:** `admin`
+- **Mật khẩu:** `Dai1651`
+- **Cơ chế phiên:** Lưu phiên trong `localStorage` (nếu bật *Ghi nhớ đăng nhập*) hoặc `sessionStorage` theo key `doto3d-auth-session`.
+- **File quản lý Auth:** `apps/web/src/modules/auth/auth.model.ts`, `useAuthController.tsx`, `LoginView.tsx`.
+
+---
+
+## 2. Danh sách Module hoạt động (12 Module 3D + Auth + Dashboard + Downloads)
+
+Mỗi trang được đóng gói thành một **module độc lập**, **lazy-load** riêng chunk và bọc trong `ModuleBoundary` (`ErrorBoundary + Suspense`) để cô lập lỗi runtime:
+
+| # | Module ID | Route | Mô tả chức năng |
+| :-: | :--- | :--- | :--- |
+| 0 | `auth` | `/login` | Đăng nhập hệ thống DoTo3D |
+| 1 | `dashboard` | `/` | Bảng điều khiển: tìm kiếm không dấu, lọc danh mục, ghim, mở gần đây |
+| 2 | `downloads` | `/downloads` | Trung tâm tải ứng dụng DoTo3D Desktop (Windows NSIS & macOS Universal DMG) |
+| 3 | `makerworld` | `/makerworld` | Dán link MakerWorld China, xem cấu hình bàn in, tài liệu, vật tư & tải 3MF |
+| 4 | `clicker-lab` | `/clicker` | Biến ảnh, SVG, icon, chữ thành Clicker switch MX đa màu xuất 3MF / STL |
+| 5 | `clicker-generator` | `/Clicker-Generator` | Giao diện chuẩn Clicker Generator |
+| 6 | `mekey-studio` | `/mekey-studio` | Tạo hàng loạt móc khóa chữ đa màu, xếp bàn in tự động, xuất 3MF |
+| 7 | `flex-keychain` | `/flex-keychain` | Móc khóa chữ khớp nối linh hoạt |
+| 8 | `multi-color` | `/multi-color` | Tách ảnh màu phẳng thành lớp hình học AMS nhiều màu |
+| 9 | `svg-layers` | `/svg-layers` | Tách đường vector SVG thành các lớp 3D độc lập |
+| 10 | `image-vectorizer` | `/image-vectorizer` | Chuyển ảnh bitmap (PNG/JPG) thành vector SVG |
+| 11 | `parametric-model-maker` | `/parametric-model-maker` | Chữ 3D lượn sóng, trình soạn thảo OpenSCAD trực tiếp, thư viện font & xuất 3MF/STL |
+| 12 | `flex-organizer` | `/flex-organizer` | Khay chia ngăn theo kích thước milimet & vách ngăn |
+| 13 | `flex-lamp` | `/flex-lamp` | Tạo chao đèn in 3D từ họa tiết, ảnh đơn sắc hoặc nhập STL/OBJ/GLB |
+| 14 | `pet-clicker` | `/pet-clicker` | Móc khóa thú bấm switch MX, tên nổi, xem 3D lắp ráp và tách chi tiết, xuất 3MF/STL |
+
+---
+
+## 3. Tính năng giao diện & UX nổi bật
+
+1. **Thanh Tab kiểu Windows 11 File Explorer (`ExplorerTabBarView`)**:
+   - Nhấn mở bất kỳ chức năng nào sẽ tự động mở một tab mới trên thanh tab trên cùng (bo tròn góc trên + bo cong đáy tab đang chọn, hỗ trợ đóng `×`, nhấn chuột giữa để đóng, nút `+` mở tab mới).
+   - Tự động lưu danh sách tab đang mở trong `sessionStorage` (`doto3d-explorer-tabs`).
+2. **Nền giao diện mặc định theo hệ thống (`System` / `Light` / `Dark`)**:
+   - Mặc định đọc `prefers-color-scheme` của hệ điều hành và tự cập nhật khi hệ thống đổi chế độ sáng/tối.
+   - Nút đổi nhanh trên thanh công cụ chuyển vòng: **Hệ thống → Sáng → Tối**.
+   - Đồng bộ toàn bộ màu sắc, font (`Plus Jakarta Sans`, `Space Grotesk`, `JetBrains Mono`) vào cả Shadow DOM của Clicker Lab, MeKey Studio, Flex Lamp và Model Maker.
+3. **Chuyển nhanh module (`Ctrl+K`) & Ngăn kéo danh mục (`☰`)**:
+   - Tìm kiếm tiếng Việt có dấu hoặc không dấu (ví dụ gõ `moc khoa` vẫn tìm ra `Móc khóa`).
+
+---
+
+## 4. Hướng dẫn vận hành, Build & Test
+
+### Cài đặt & chạy phát triển (Dev)
+```powershell
+corepack enable
+corepack pnpm install
+
+# Terminal 1: Web UI (http://localhost:5173)
+corepack pnpm dev
+
+# Terminal 2: Fastify API (http://127.0.0.1:8787) — cần khi dùng MakerWorld proxy / Orders API
+corepack pnpm dev:api
+```
+
+### Kiểm tra chất lượng & Test chuẩn
+```powershell
+# Kiểm tra kiểu TypeScript toàn bộ 4 package
+corepack pnpm typecheck
+
+# Chạy toàn bộ 15 file test Geometry/Web MVC/Auth/Tabs + 6 test API MVC
+corepack pnpm test
+
+# Build bản production Web & API
+corepack pnpm --filter @hometown/web build
+corepack pnpm --filter @hometown/api build
+
+# Build ứng dụng Desktop (Windows NSIS / macOS DMG)
+corepack pnpm tauri:build
+```
+
+---
+
+## 5. Tài liệu tra cứu nhanh (Đọc trước khi sửa code)
+
+- **[FILE_INDEX.md](./FILE_INDEX.md)** — Tra cứu chức năng → đúng đường dẫn file cần sửa (không cần quét toàn dự án).
+- **[DIRECTORY_STRUCTURE.md](./DIRECTORY_STRUCTURE.md)** — Cây thư mục đầy đủ của toàn bộ monorepo.
+- **[PROJECT_MEMORY.md](./PROJECT_MEMORY.md)** — Bộ nhớ dự án: quyết định kiến trúc, quy ước và ràng buộc kỹ thuật bắt buộc giữ.
+- **[Clicker Móc Khóa Thú](./apps/web/src/modules/pet-clicker/README.md)** — Cách thiết kế, in, lắp và bảo trì module mới.
+- **[Phát hành Windows 0.1.20](https://github.com/trancaodai1651/DoTo3D/releases/tag/v0.1.20)** — Bộ cài x64 và SHA-256. Bản cài trực tiếp dùng khi kho phát hành chưa có khóa ký Tauri.

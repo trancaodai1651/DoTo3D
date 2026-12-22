@@ -505,7 +505,7 @@ describe("wavy preview and export geometry", () => {
       }),
     );
     expect(
-      JSON.parse(strFromU8(zip["Metadata/formaforge-project.json"])).config,
+      JSON.parse(strFromU8(zip["Metadata/doto3d-project.json"])).config,
     ).toMatchObject({
       keychainEnabled: true,
       keychainHole: 5.2,

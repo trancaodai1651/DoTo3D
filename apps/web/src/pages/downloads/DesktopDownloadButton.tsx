@@ -2,11 +2,11 @@ import { Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import './desktop-download-button.css';
 
-export const DESKTOP_RELEASE_ROOT = 'https://github.com/trancaodai1651/FormaForgeDT/releases/latest';
+export const DESKTOP_RELEASE_ROOT = 'https://github.com/trancaodai1651/DoTo3D/releases/latest';
 
 export const DESKTOP_INSTALLERS = {
-  windows: `${DESKTOP_RELEASE_ROOT}/download/FormaForgeDT-Windows-x64.exe`,
-  macos: `${DESKTOP_RELEASE_ROOT}/download/FormaForgeDT-macOS-universal.dmg`,
+  windows: `${DESKTOP_RELEASE_ROOT}/download/DoTo3D-Windows-x64.exe`,
+  macos: `${DESKTOP_RELEASE_ROOT}/download/DoTo3D-macOS-universal.dmg`,
 } as const;
 
 type Language = 'en' | 'vi';

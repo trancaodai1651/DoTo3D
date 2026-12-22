@@ -63,7 +63,7 @@ The editor now uses a compact two-row toolbar, a dark 430 px parameter inspector
 
 ## Browser checks
 
-Chromium in-app browser, both Vite development and production at the `/FormaForgeDT/` subpath. Responsive viewport checks: 390 × 844, 768 × 1024 and 1440 × 1000; no horizontal overflow. These are browser viewport tests, not physical iOS/Android device tests.
+Chromium in-app browser, both Vite development and production at the `/DoTo3D/` subpath. Responsive viewport checks: 390 × 844, 768 × 1024 and 1440 × 1000; no horizontal overflow. These are browser viewport tests, not physical iOS/Android device tests.
 
 - Native wavy text: generated both bundled Lilita One and downloaded Bebas Neue, two independent material colors, quality selection, orbit and view presets. Rebuilding retained the rotated view. Both native and SCAD generation could be cancelled.
 - SCAD cylinder with a hole: 20 × 20 × 12 mm, 512 triangles. Changed size disabled stale export; Undo restored the original parameters and export availability.

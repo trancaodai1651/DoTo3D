@@ -26,7 +26,7 @@ function rgbHex([r, g, b]: RGB): string {
 }
 
 function safeName(name: string): string {
-  return name.replace(/\.[^.]+$/, '').replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'formaforge-vector';
+  return name.replace(/\.[^.]+$/, '').replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'doto3d-vector';
 }
 
 function copyImage(image: RgbaImage): RgbaImage {
@@ -54,7 +54,7 @@ class ImageVectorizerControllerImpl implements ImageVectorizerController {
 
   start() {
     const doc = getClickerDocument();
-    doc.title = tx('Image Vectorizer · FormaForgeDT', 'Chuyển ảnh thành SVG · FormaForgeDT');
+    doc.title = tx('Image Vectorizer · DoTo3D', 'Chuyển ảnh thành SVG · DoTo3D');
     doc.documentElement.setAttribute('data-theme', 'dark');
     doc.body.innerHTML = renderImageVectorizer(this.settings);
     this.bindUi();

@@ -11,7 +11,7 @@ export function renderMultiColor(settings: MultiColorSettings): string {
       <a class="multi-color-back" href="#/admin/clicker">${tx('Back to dashboard', 'Back to dashboard')}</a>
       <div class="multi-color-brand">
         <span class="multi-color-mark">M</span>
-        <div><small>FORMAFORGEDT / CLICKER</small><strong>Multi Color</strong></div>
+        <div><small>DOTO3D / CLICKER</small><strong>Multi Color</strong></div>
       </div>
       <span id="multiColorStatus" class="multi-color-badge">${tx('Ready to import', 'Ready to import')}</span>
     </header>

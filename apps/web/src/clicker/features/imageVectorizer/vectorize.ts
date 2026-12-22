@@ -128,7 +128,7 @@ function renderSvg(regionSet: RegionSet, settings: VectorizerSettings): Vectoriz
       body.push(`<path d="${d}" fill="${fill}"${stroke}${overlap} fill-rule="evenodd"/>`);
     }
   });
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width.toFixed(2)}mm" height="${height.toFixed(2)}mm" viewBox="0 0 ${width.toFixed(2)} ${height.toFixed(2)}"><title>FormaForgeDT Image Vectorizer</title>${defs.length ? `<defs>${defs.join('')}</defs>` : ''}<g>${body.join('')}</g></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width.toFixed(2)}mm" height="${height.toFixed(2)}mm" viewBox="0 0 ${width.toFixed(2)} ${height.toFixed(2)}"><title>DoTo3D Image Vectorizer</title>${defs.length ? `<defs>${defs.join('')}</defs>` : ''}<g>${body.join('')}</g></svg>`;
   return { svg, regionCount: regionSet.regions.length, pathCount, widthMm: width, heightMm: height, sourceWidth: 0, sourceHeight: 0 };
 }
 

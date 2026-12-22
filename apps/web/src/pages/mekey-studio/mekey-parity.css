@@ -22,11 +22,14 @@
 }
 
 .mekey-design-card.active {
-  background: #fdf5f0;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent), transparent 70%);
+  background: var(--ff-primary-soft);
+  border-color: var(--ff-primary-border);
+  box-shadow: 0 0 0 1px var(--ff-primary-border);
 }
 
-.dark .mekey-design-card.active { background: #2d1d16; }
+.dark .mekey-design-card.active {
+  background: var(--ff-primary-soft);
+}
 .mekey-design-card > span { max-width: 100%; font-size: 20px; line-height: 1.1; white-space: nowrap; }
 .mekey-design-card > small { display: none; }
 .mekey-card-actions { right: 5px; top: 5px; gap: 3px; opacity: 0; transition: opacity .15s; }
@@ -231,26 +234,18 @@
   display: none;
 }
 
-/* Align the standalone editor with the shared FormaForge dark workspace. */
-.mekey-shell:not(.dark) {
-  --accent: #ef4444;
-  --accent-hover: #dc3038;
-  --line: rgba(210, 221, 238, .16);
-  --panel: #141d2c;
-  --panel-soft: #1b273b;
-  --stage: #0b1120;
-  --ink: #f7f8fb;
-  --muted: #b0bac9;
-}
+/* Align the standalone editor seamlessly with the unified DoTo3D theme (Light & Dark). */
+.mekey-shell,
+.mekey-shell:not(.dark),
 .mekey-shell.dark {
-  --accent: #ef4444;
-  --accent-hover: #dc3038;
-  --line: rgba(210, 221, 238, .16);
-  --panel: #101a2a;
-  --panel-soft: #182438;
-  --stage: #080e1a;
-  --ink: #f7f8fb;
-  --muted: #b0bac9;
+  --accent: var(--ff-primary);
+  --accent-hover: var(--ff-primary-hover);
+  --line: var(--ff-border);
+  --panel: var(--ff-surface);
+  --panel-soft: var(--ff-surface-elevated);
+  --stage: var(--ff-bg);
+  --ink: var(--ff-text);
+  --muted: var(--ff-text-secondary);
 }
 .mekey-shell .mekey-library .print,
 .mekey-shell .mekey-library-tools .primary,

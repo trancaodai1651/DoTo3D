@@ -99,7 +99,7 @@ export async function saveProject() {
     keycapLogoAssets: appData.keycapLogoAssets,
   };
   try {
-    const saved = await downloadBlob(new Blob([JSON.stringify(proj)], { type: 'application/json' }), 'FormaForgeDT_Project.json');
+    const saved = await downloadBlob(new Blob([JSON.stringify(proj)], { type: 'application/json' }), 'DoTo3D_Project.json');
     store.set({ status: saved ? 'Project saved.' : 'Project save cancelled.' });
   } catch (error) {
     store.set({ status: `Could not save project: ${error instanceof Error ? error.message : String(error)}` });

@@ -173,7 +173,7 @@ describe('Clicker 3MF selected filament colors', () => {
     const xml = strFromU8(archive['3D/3dmodel.model']);
     const profile = slicerProfiles[defaultSlicerExport().target];
     expect(xml).toContain(`<metadata name="Application">${profile.application}</metadata>`);
-    expect(xml).toContain('<metadata name="Generator">FormaForgeDT Clicker Generator</metadata>');
+    expect(xml).toContain('<metadata name="Generator">DoTo3D Clicker Generator</metadata>');
     expect([...xml.matchAll(/<item\b/g)]).toHaveLength(1);
     expect([...xml.matchAll(/<component\b/g)]).toHaveLength(4);
     expect(settings).toContain('selected-0&amp;ink');

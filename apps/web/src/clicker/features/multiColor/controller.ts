@@ -24,7 +24,7 @@ function tx(english: string, vietnamese: string): string {
 }
 
 function safeName(name: string): string {
-  return name.replace(/\.[^.]+$/, '').replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'formaforge-multi-color';
+  return name.replace(/\.[^.]+$/, '').replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'doto3d-multi-color';
 }
 
 function copySettings(): MultiColorSettings {
@@ -55,7 +55,7 @@ class MultiColorControllerImpl implements MultiColorController {
 
   start() {
     const doc = getClickerDocument();
-    doc.title = tx('Multi Color · FormaForgeDT', 'Ảnh đa màu · FormaForgeDT');
+    doc.title = tx('Multi Color · DoTo3D', 'Ảnh đa màu · DoTo3D');
     doc.documentElement.setAttribute('data-theme', 'dark');
     doc.body.innerHTML = renderMultiColor(this.settings);
     this.viewport = doc.getElementById('multiColorViewport');

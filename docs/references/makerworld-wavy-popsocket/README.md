@@ -145,7 +145,7 @@ Code mẫu chính thức sinh các nhóm điều khiển:
 
 Các nhóm được dựng từ khai báo/comment trong SCAD. Ghi chú phát hành hiển thị v1.1.0, ngày 27/10/2025, đề cập nâng cấp OpenSCAD và BOSL2; đó là thông tin trang công bố, không phải kiểm tra mã máy chủ.
 
-## 10. Yêu cầu khi triển khai chức năng tương đương trong FormaForgeDT
+## 10. Yêu cầu khi triển khai chức năng tương đương trong DoTo3D
 
 Đây là đề xuất rút ra từ khảo sát, chưa phải tính năng đã được viết:
 

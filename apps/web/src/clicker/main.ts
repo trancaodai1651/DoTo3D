@@ -1,8 +1,8 @@
-﻿import { getClickerDocument } from './runtime';
+import { getClickerDocument } from './runtime';
 import './style.css';
 
-const isFormaForgeEmbed = new URLSearchParams(window.location.search).get('embed') === 'formaforge';
-if (isFormaForgeEmbed) getClickerDocument().documentElement.dataset.embed = 'formaforge';
+const isDoTo3DEmbed = new URLSearchParams(window.location.search).get('embed') === 'doto3d';
+if (isDoTo3DEmbed) getClickerDocument().documentElement.dataset.embed = 'doto3d';
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

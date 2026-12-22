@@ -351,7 +351,7 @@ height = 12; // [1:0.5:40]
 /* [Kiểu dáng] */
 shape = "Cylinder"; // [Cylinder:Trụ tròn,Box:Hộp vuông]
 hole = true;
-title = "FormaForge";
+title = "DoTo3D";
 offset = [0, 0, 0]; // [-20:1:20]
 model_color = "#ef4444"; // color
 text_font = "Lilita One"; // font

@@ -13,7 +13,7 @@ const cleanText = (bytes) =>
 await mkdir(target, { recursive: true });
 async function fetchBytes(url) {
   const response = await fetch(url, {
-    headers: { "User-Agent": "FormaForgeDT-asset-sync" },
+    headers: { "User-Agent": "DoTo3D-asset-sync" },
   });
   if (!response.ok) throw new Error(`${response.status}: ${url}`);
   return new Uint8Array(await response.arrayBuffer());

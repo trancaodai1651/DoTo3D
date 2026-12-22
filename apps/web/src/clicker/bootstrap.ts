@@ -1,4 +1,4 @@
-﻿import { bootstrapApp } from './app/controller';
+import { bootstrapApp } from './app/controller';
 import { bootstrapFlexKeychain } from './features/flexKeychain/controller';
 import { bootstrapFlexOrganizer } from './features/flexOrganizer/controller';
 import { bootstrapSvgLayers } from './features/svgLayers/controller';
@@ -23,7 +23,7 @@ export function bootstrapClickerWorkspace(root: HTMLElement, mode: ClickerMode =
   setClickerLanguage(language);
   setClickerRoot(root);
   root.innerHTML = '';
-  getClickerDocument().documentElement.dataset.embed = 'formaforge';
+  getClickerDocument().documentElement.dataset.embed = 'doto3d';
   getClickerDocument().documentElement.dataset.presentation = presentation;
   if (mode === 'flex-keychain') return bootstrapFlexKeychain();
   if (mode === 'flex-organizer') return bootstrapFlexOrganizer();

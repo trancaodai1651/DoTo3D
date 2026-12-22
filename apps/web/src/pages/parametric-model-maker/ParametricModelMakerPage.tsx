@@ -876,7 +876,7 @@ export function ParametricModelMakerPage() {
               </Link>
               <div>
                 <strong>Model Maker</strong>
-                <small>Thiết kế tham số · FormaForgeDT</small>
+                <small>Thiết kế tham số · DoTo3D</small>
               </div>
             </div>
             <nav>

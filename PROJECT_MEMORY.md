@@ -1,0 +1,75 @@
+# PROJECT_MEMORY.md — Bộ nhớ Kỹ thuật & Quy ước Dự án DoTo3D
+
+> **Mục đích:** Ghi lại toàn bộ quyết định kiến trúc, quy ước cốt lõi và các "bẫy" kỹ thuật đã xử lý để bất kỳ dev hoặc AI agent nào tiếp nhận sau này đều nắm ngay bối cảnh trong 1 phút mà không phá hỏng tính năng cũ.
+
+---
+
+## 1. Bối cảnh & Phạm vi hiện tại
+
+- **Tên thương hiệu duy nhất:** `DoTo3D` (không sử dụng bất kỳ tên thương hiệu cũ nào khác).
+- **10 chức năng đã bị loại bỏ vĩnh viễn** (không khôi phục hay thêm lại trừ khi có yêu cầu mới): `hunyuan-3d`, `price-reader`, `split-3mf`, `stl-cutter`, `block-cars`, `home-item`, `module-studio`, `paramacraft`, `tulip-creator`, `product-studio`.
+- **12 chức năng 3D lõi:** `makerworld`, `clicker-lab`, `clicker-generator`, `pet-clicker`, `mekey-studio`, `flex-keychain`, `multi-color`, `svg-layers`, `image-vectorizer`, `parametric-model-maker`, `flex-organizer`, `flex-lamp`.
+
+---
+
+## 2. Quy tắc Kiến trúc Bắt buộc (Modular MVC & Cô lập Lỗi)
+
+1. **Tách lớp MVC rõ ràng ở Frontend (`apps/web/src/mvc/`)**:
+   - `models/`: Pure TypeScript (không import React/JSX/DOM trực tiếp để Vitest chạy trực tiếp không cần jsdom).
+   - `controllers/`: React hooks & Context (`useAppShellController`, `useDashboardController`, `useDownloadsController`, `useMakerworldController`).
+   - `views/`: Giao diện thuần túy sử dụng Design Tokens `--ff-*`.
+   - `routes/`: Định tuyến động từ `ISOLATED_PAGE_MODULES`.
+2. **Mỗi trang là một Module cô lập (`apps/web/src/modules/<module-id>/`)**:
+   - Mọi trang được khai báo trong `apps/web/src/modules/registry.ts` bằng `React.lazy()`.
+   - `AppRouter.tsx` bọc từng module trong `<ModuleBoundary moduleId={...}>` (`ErrorBoundary + Suspense`).
+   - **Lợi ích:** Lỗi runtime trong 1 module chỉ hiện thẻ báo lỗi trong khu vực nội dung của module đó; thanh Tab Windows 11, Topbar, Auth và các module khác vẫn chạy bình thường.
+3. **WebGL Context Lifecycle cho Tab kiểu Windows 11**:
+   - Trình duyệt giới hạn tối đa ~8–16 ngữ cảnh WebGL đồng thời.
+   - Do đó, thanh tab (`ExplorerTabBarView`) giữ danh sách các tab đã mở trong state + `sessionStorage`, nhưng **chỉ mount module của tab đang active** để tránh rò rỉ bộ nhớ GPU / lỗi mất WebGL context.
+4. **Backend Fastify MVC (`services/api/src/`)**:
+   - `app.ts` xuất hàm `createApiApp()` dùng chung cho cả server runtime (`index.ts`) và integration tests (`test/apiMvc.test.ts` qua `app.inject()`).
+   - Tách riêng `mvc/models/`, `mvc/controllers/`, `mvc/routes/`.
+
+---
+
+## 3. Quy ước UI / UX & Hệ thống Theme
+
+- **Design Tokens duy nhất:** định nghĩa tại `apps/web/src/mvc/views/design-system.css` (`--ff-*`), tự ánh xạ sang các biến cũ (`--bg`, `--surface`, `--line`, `--text`, `--muted`, `--accent`).
+- **Chiều cao thanh Chrome cố định:**
+  - `--ff-tabbar-height: 40px` (Thanh Tab Windows 11 File Explorer)
+  - `--ff-toolbar-height: 44px` (Thanh địa chỉ + Tìm kiếm + Công cụ)
+  - `--ff-topbar-height: 84px` (Tổng chiều cao cố định phía trên)
+  - Mọi workspace toàn màn hình 3D phải đặt `top: var(--ff-topbar-height)` và `height: calc(100dvh - var(--ff-topbar-height))` trong `unified-workspaces.css`.
+- **Nền mặc định theo hệ thống:** `DEFAULT_THEME_PREFERENCE = 'system'` (`theme.model.ts`), tự động theo dõi `window.matchMedia('(prefers-color-scheme: dark)')`.
+- **Shadow DOM của Clicker Lab (`ClickerWorkspacePage.tsx`)**:
+  - Clicker chạy bên trong Shadow DOM nên CSS bên ngoài không xuyên vào được.
+  - Phải giữ đồng bộ `data-theme={theme}` trên host `.clicker-runtime` và giữ `.sidebar-sticky-footer { position: static; }` bên trong `runtimeOverrides` để không đè che khung tải ảnh trên viewport thấp.
+- **MeKey Studio (`MekeyStudioPage.tsx`)**:
+  - Đã nối trực tiếp `theme` từ `useAppShellController()` và `language` từ `useI18n()` — không tạo state `dark`/`language` cục bộ riêng rẽ.
+
+---
+
+## 4. Ràng buộc Kỹ thuật & Bẫy đã xử lý
+
+1. **Encoding UTF-8 tiếng Việt trên Windows PowerShell 5.1**:
+   - Không bao giờ dùng `Get-Content` / `Set-Content` mặc định của PowerShell 5.1 cho file có dấu tiếng Việt (sẽ gây lỗi mojibake). Luôn dùng `[System.IO.File]::ReadAllText(..., UTF8)` hoặc tool sửa file trực tiếp.
+2. **Manifold WASM & CSP (`apps/web/build/manifoldCspPlugin.ts`)**:
+   - Tauri Desktop chạy CSP nghiêm ngặt không cho `unsafe-eval`. Plugin `manifoldCspPlugin` vá `manifold-3d` lúc build và được kiểm tra tự động bởi `packages/geometry/test/manifoldCsp.test.ts`. Không xóa plugin này.
+3. **Null-guard khi unmount Clicker (`apps/web/src/clicker/ui/index.ts`)**:
+   - Hàm `update(state)` kiểm tra `if (!getClickerDocument().getElementById('layout')) return;` và null-check `exportSlicer` / `exportTopOrientation` / `exportSupports` để tránh crash khi chuyển tab lúc asset đang tải bất đồng bộ.
+4. **Tauri Desktop & GitHub Pages Base Path (`apps/web/vite.config.ts`)**:
+   - Build Desktop dùng `base: './'`, build GitHub Pages dùng `base: '/DoTo3D/'`, dev dùng `base: '/'`.
+5. **LocalStorage / SessionStorage Keys chuẩn hóa**:
+   - `doto3d-auth-session`: phiên đăng nhập (`admin`)
+   - `doto3d-ui-theme`: tùy chọn giao diện (`system` | `light` | `dark`)
+   - `doto3d-explorer-tabs`: danh sách tab Windows 11 đang mở (`sessionStorage`)
+   - `doto3d-recent-tools`: 6 module mở gần nhất
+   - `doto3d-pinned-tools`: danh sách module đã ghim trên Dashboard
+   - `hometown-language`: ngôn ngữ (`vi` | `en`)
+   - `doto3d-pet-clicker-draft`: bản nháp móc khóa thú trong `sessionStorage`.
+
+## 5. Clicker Móc Khóa Thú và phát hành Windows
+
+- `/pet-clicker` dùng `ModuleBoundary`, worker Manifold, viewport Clicker và lưu Tauri chung. Mặt thú và đế là hai chi tiết riêng. Dưỡng socket có mặt tựa tại Z = 0 và dưỡng stem giữ cao độ theo tài sản MX sẵn có.
+- Khi sửa hình học, kiểm tra preview lắp ráp/tách nắp, hai vật thể 3MF đa màu, hai STL hợp nhất và thể tích giao sau khi ép nắp xuống 4 mm. Nắp in úp mặt phẳng để giữ các mảng màu chung cao độ. Độ khít thực tế cần được xác nhận bằng mẫu in.
+- Repo đích phát hành là `trancaodai1651/DoTo3D`. Workflow tạo bộ cài NSIS x64 cài thủ công khi repo thiếu khóa ký. Khi có khóa tương ứng với public key trong Tauri, workflow giữ luồng Windows/macOS đã ký và tạo `latest.json`.

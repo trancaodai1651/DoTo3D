@@ -1,4 +1,4 @@
-/* Model Maker uses the same theme tokens as the FormaForge workspaces. */
+/* Model Maker uses the same theme tokens as the DoTo3D workspaces. */
 html:has(.pmm-themed),
 body:has(.pmm-themed),
 #root:has(.pmm-themed) {
@@ -99,17 +99,17 @@ body:has(.pmm-themed),
 .pmm-page.pmm-themed .pmm-primary,
 .pmm-page.pmm-themed .pmm-header .pmm-export-button,
 .pmm-page.pmm-themed .pmm-inspector-actions > button {
-  min-height: 46px;
-  background: linear-gradient(145deg, #ef5058, #d72e3b);
+  min-height: 44px;
+  background: linear-gradient(135deg, var(--ff-primary), var(--ff-primary-hover));
   border-color: transparent;
-  border-radius: 12px;
+  border-radius: 10px;
   color: white;
   font-weight: 650;
-  box-shadow: 0 5px 16px #d72e3b26;
+  box-shadow: 0 5px 16px rgba(37, 99, 235, 0.24);
 }
 .pmm-page.pmm-themed :is(.pmm-primary, .pmm-export-button):hover,
 .pmm-page.pmm-themed .pmm-inspector-actions > button:hover {
-  background: #c72b36;
+  background: var(--ff-primary-hover);
   color: white;
 }
 .pmm-page.pmm-themed button[aria-pressed="true"],

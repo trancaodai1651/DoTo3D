@@ -7,7 +7,7 @@ export type StoredProject = {
 let pending: Promise<IDBDatabase> | undefined;
 function database() {
   return (pending ??= new Promise<IDBDatabase>((resolve, reject) => {
-    const r = indexedDB.open("formaforge-parametric-maker", 1);
+    const r = indexedDB.open("doto3d-parametric-maker", 1);
     r.onupgradeneeded = () =>
       r.result.createObjectStore("projects", { keyPath: "project.id" });
     r.onsuccess = () => resolve(r.result);

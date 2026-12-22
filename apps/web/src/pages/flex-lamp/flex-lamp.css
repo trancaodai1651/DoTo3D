@@ -1,15 +1,18 @@
 .flex-lamp-app {
-  --lamp-bg: #0b1120;
-  --lamp-surface: #141d2c;
-  --lamp-raised: #1b273b;
-  --lamp-shadow-dark: rgba(0, 0, 0, .35);
-  --lamp-shadow-light: rgba(255, 255, 255, .07);
-  --lamp-accent: #ef4444;
-  --lamp-accent-ink: #fff;
-  --lamp-text: #f7f8fb;
-  --lamp-muted: #b0bac9;
+  --lamp-bg: var(--ff-bg);
+  --lamp-surface: var(--ff-surface);
+  --lamp-raised: var(--ff-surface-elevated);
+  --lamp-shadow-dark: rgba(0, 0, 0, .26);
+  --lamp-shadow-light: rgba(255, 255, 255, .06);
+  --lamp-accent: var(--ff-primary);
+  --lamp-accent-ink: #ffffff;
+  --lamp-text: var(--ff-text);
+  --lamp-muted: var(--ff-text-secondary);
+  top: var(--ff-topbar-height) !important;
+  height: calc(100dvh - var(--ff-topbar-height)) !important;
   background: var(--lamp-bg);
   color: var(--lamp-text);
+  font-family: var(--ff-font-sans);
 }
 
 .flex-lamp-app .flex-lamp-panel,
@@ -19,7 +22,7 @@
   color: var(--lamp-text);
 }
 
-.flex-lamp-app .flex-lamp-panel-brand { border-color: var(--line); }
+.flex-lamp-app .flex-lamp-panel-brand { border-color: var(--ff-border); }
 .flex-lamp-app .flex-lamp-panel-brand strong,
 .flex-lamp-app .flex-lamp-panel-mode strong,
 .flex-lamp-app .flex-lamp-section-head strong,
@@ -30,14 +33,19 @@
 .flex-lamp-app .flex-lamp-section-head span,
 .flex-lamp-app .flex-lamp-select > span,
 .flex-lamp-app .flex-lamp-panel-intro p { color: var(--lamp-muted); }
-.flex-lamp-app .flex-lamp-section { border-color: var(--line); box-shadow: var(--shadow); }
+.flex-lamp-app .flex-lamp-section {
+  border: 1px solid var(--ff-border);
+  border-radius: var(--ff-radius-md);
+  box-shadow: var(--ff-shadow-sm);
+}
 .flex-lamp-app .flex-lamp-select select,
 .flex-lamp-app .flex-lamp-pattern-grid button,
 .flex-lamp-app .flex-lamp-panel-mode button,
 .flex-lamp-app .flex-lamp-ghost {
-  border-color: var(--line-strong);
+  border-color: var(--ff-border-strong);
   background: var(--lamp-raised);
   color: var(--lamp-text);
+  border-radius: var(--ff-radius-sm);
 }
 .flex-lamp-app .flex-lamp-mode-switch button.active,
 .flex-lamp-app .flex-lamp-view-tabs button.active,
@@ -52,32 +60,55 @@
 }
 .flex-lamp-app .flex-lamp-confirm,
 .flex-lamp-app .flex-lamp-export button {
-  border-color: var(--lamp-accent);
-  background: var(--lamp-accent);
-  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--ff-primary), var(--ff-primary-hover));
+  color: #ffffff;
+  border-radius: var(--ff-radius-sm);
 }
 .flex-lamp-app .flex-lamp-export button + button {
-  border-color: var(--line-strong);
+  border: 1px solid var(--ff-border-strong);
   background: var(--lamp-raised);
   color: var(--lamp-text);
 }
 .flex-lamp-app .flex-lamp-range input { accent-color: var(--lamp-accent); }
-.flex-lamp-app .flex-lamp-viewport { background: #e8edf5; }
+.flex-lamp-app .flex-lamp-viewport { background: #0d1424; }
+:root[data-theme='light'] .flex-lamp-app .flex-lamp-viewport { background: #e8edf5; }
 
 .flex-lamp-chooser {
   width: 100%;
   min-width: 0 !important;
+  min-height: calc(100dvh - var(--ff-topbar-height));
   box-sizing: border-box;
-  background: radial-gradient(ellipse at 84% -8%, rgba(239, 68, 68, .12), transparent 36%), var(--bg);
-  color: var(--text);
+  background: var(--ff-bg);
+  color: var(--ff-text);
+  font-family: var(--ff-font-sans);
 }
-.flex-lamp-chooser-content h1 { color: var(--text); }
-.flex-lamp-chooser-content > p { color: var(--muted); }
-.flex-lamp-chooser-cards button:hover { border-color: var(--accent); }
-.flex-lamp-chooser-card { border-color: var(--line); }
+.flex-lamp-chooser-bar { display: none !important; }
+.flex-lamp-chooser-content {
+  padding-top: 40px;
+}
+.flex-lamp-chooser-content h1 {
+  color: var(--ff-text);
+  font-family: var(--ff-font-display);
+}
+.flex-lamp-chooser-content > p { color: var(--ff-text-secondary); }
+.flex-lamp-chooser-cards button {
+  border: 1px solid var(--ff-border) !important;
+  border-radius: var(--ff-radius-lg) !important;
+  background: var(--ff-surface) !important;
+  color: var(--ff-text) !important;
+  box-shadow: var(--ff-shadow-sm) !important;
+}
+.flex-lamp-chooser-cards button:hover {
+  border-color: var(--ff-primary-border) !important;
+  background: var(--ff-surface-elevated) !important;
+  box-shadow: var(--ff-shadow-md) !important;
+}
+.flex-lamp-chooser-cards button small { color: var(--ff-text-secondary) !important; }
+.flex-lamp-chooser-card { border-color: var(--ff-border); }
 
 @media (max-width: 680px) {
-  .flex-lamp-app { overflow: visible; height: auto; min-height: 100svh; }
+  .flex-lamp-app { position: relative !important; top: 0 !important; overflow: visible; height: auto !important; min-height: calc(100dvh - var(--ff-topbar-height)); }
   .flex-lamp-app .flex-lamp-layout { display: block; height: auto; overflow: visible; }
   .flex-lamp-app .flex-lamp-viewport { width: 100%; height: 48svh; min-height: 320px; }
   .flex-lamp-app .flex-lamp-panel { width: 100%; height: auto; min-height: 0; overflow: visible; padding: 14px 12px calc(24px + env(safe-area-inset-bottom)); }

@@ -14,7 +14,7 @@ function rgbHex(rgb: [number, number, number]): string {
 
 export function renderImageVectorizer(settings: VectorizerSettings): string {
   return `<div class="iv-shell">
-    <header class="iv-topbar"><a class="iv-back" href="#/admin">← ${tx('Dashboard', 'Bảng điều khiển')}</a><div class="iv-brand"><span class="iv-brand-mark">V</span><div><span>FORMAFORGE / CLICKER</span><strong>${tx('Image Vectorizer', 'Chuyển ảnh thành SVG')}</strong></div></div><div class="iv-topbar-meta">${tx('Local processing · SVG output', 'Xử lý trên máy · xuất SVG')}</div></header>
+    <header class="iv-topbar"><a class="iv-back" href="#/admin">← ${tx('Dashboard', 'Bảng điều khiển')}</a><div class="iv-brand"><span class="iv-brand-mark">V</span><div><span>DOTO3D / CLICKER</span><strong>${tx('Image Vectorizer', 'Chuyển ảnh thành SVG')}</strong></div></div><div class="iv-topbar-meta">${tx('Local processing · SVG output', 'Xử lý trên máy · xuất SVG')}</div></header>
     <main class="iv-main">
       <section class="iv-pane iv-input-pane">
         <div class="iv-pane-toolbar"><div class="iv-pane-title"><span class="iv-pane-icon">↙</span><strong>${tx('Input', 'Đầu vào')}</strong><small id="ivInputDimensions">${tx('No image loaded', 'Chưa có ảnh')}</small></div><div class="iv-toolbar-actions"><button type="button" data-zoom-input="out">−</button><button type="button" data-zoom-input="in">＋</button><button type="button" data-zoom-input="fit">↗</button><button id="ivCropButton" type="button">⌗ ${tx('Crop Image', 'Cắt ảnh')}</button><button id="ivEditButton" type="button">✎ ${tx('Edit Pixels', 'Chỉnh pixel')}</button></div></div>

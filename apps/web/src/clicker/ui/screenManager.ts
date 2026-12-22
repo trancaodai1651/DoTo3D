@@ -1,4 +1,4 @@
-﻿import { getClickerDocument } from '../runtime';
+import { getClickerDocument } from '../runtime';
 import { gsap } from 'gsap';
 
 export function setupScreens() {
@@ -48,7 +48,7 @@ export function setupScreens() {
     console.error("ðŸš¨ Lá»–I: KhÃ´ng tÃ¬m tháº¥y nÃºt cÃ³ id='btn-open-clicker'");
   }
 
-  if (getClickerDocument().documentElement.dataset.embed === 'formaforge') {
+  if (getClickerDocument().documentElement.dataset.embed === 'doto3d') {
     requestAnimationFrame(() => openScreen(toolScreen));
   }
 

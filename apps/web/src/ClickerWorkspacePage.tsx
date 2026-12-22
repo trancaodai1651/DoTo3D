@@ -9,6 +9,7 @@ import imageVectorizerStyle from './clicker/features/imageVectorizer/styles.css?
 import multiColorStyle from './clicker/features/multiColor/styles.css?inline';
 import referenceStyle from './pages/clicker/reference.css?inline';
 import type { ClickerLanguage } from './clicker/i18n';
+import { useAppShellController } from './mvc/controllers/useAppShellController';
 
 type ClickerWorkspaceLabels = {
   clicker: string;
@@ -20,36 +21,36 @@ type ClickerWorkspaceLabels = {
 };
 
 const runtimeOverrides = `
-:host { display: block; position: relative; height: 100%; min-height: 0; overflow: hidden; color-scheme: dark; --bg: #0b1120; --panel: #141d2c; --panel-2: #182338; --line: rgba(210,221,238,.15); --text: #f7f8fb; --muted: #b0bac9; --accent: #ef4444; --accent-text: #fff; --accent-2: #36c08a; }
-:host([data-theme='light']) { color-scheme: light; --bg: #e9edf3; --panel: #ffffff; --panel-2: #f4f6f9; --line: rgba(35,46,62,.16); --text: #20252d; --muted: #5c6674; --accent: #c62932; --accent-text: #ffffff; --accent-2: #16885f; }
-:host, .clicker-surface { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+:host { display: block; position: relative; height: 100%; min-height: 0; overflow: hidden; color-scheme: dark; --bg: #080c14; --panel: #111827; --panel-2: #172033; --line: rgba(148,163,184,.16); --text: #f1f5f9; --muted: #94a3b8; --accent: #3b82f6; --accent-text: #ffffff; --accent-2: #10b981; }
+:host([data-theme='light']) { color-scheme: light; --bg: #f4f7fb; --panel: #ffffff; --panel-2: #f1f5f9; --line: rgba(15,23,42,.12); --text: #0f172a; --muted: #475569; --accent: #2563eb; --accent-text: #ffffff; --accent-2: #059669; }
+:host, .clicker-surface { background: var(--bg); color: var(--text); font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; }
 .clicker-surface { position: relative; height: 100%; min-height: 0; overflow: hidden; border-radius: inherit; background: var(--bg); }
-#layout { grid-template-columns: minmax(250px, 294px) minmax(0, 1fr) minmax(340px, 420px); background: #0b0c0e; }
-#viewport { background: radial-gradient(circle at 50% 38%, rgba(239,68,68,.11), transparent 30%), linear-gradient(145deg, #101827 0%, #0d1421 70%); }
-.sidebar { padding: 22px 18px; background: linear-gradient(180deg, rgba(22,25,27,.98), rgba(15,17,19,.98)); backdrop-filter: blur(18px); }
-.sidebar.left { border-right-color: rgba(255,255,255,.10); }
-.sidebar.right { border-left-color: rgba(255,255,255,.10); }
-.app-header { gap: 8px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
-.app-header h1 { font-family: 'Manrope', system-ui, sans-serif; font-size: 22px; letter-spacing: -.045em; }
-.app-subtitle { max-width: 230px; color: var(--muted); font-size: 13px; line-height: 1.55; }
-.btn-back-home { align-self: flex-start; min-height: 34px; padding: 0 12px; border-radius: 11px; background: rgba(255,255,255,.045); color: var(--muted); font-size: 11px; }
-.btn-back-home:hover { background: rgba(239,68,68,.12); color: var(--accent); }
-.section { padding: 18px 0; }
-.label, details.section-collapsible > summary { color: var(--muted); font: 600 13px/1.4 'DM Mono', monospace; letter-spacing: .08em; text-transform: uppercase; }
-.field label, .prow-header > label, .switch-row .switch-label { font-size: 14px; }
-.prow-stacked { gap: 8px; margin-bottom: 16px; }
-.prow-stacked .val, .field input, .field select, textarea, input { border-color: rgba(210,221,238,.15); border-radius: 10px; background: #182338; font-size: 14px; }
-button { border-radius: 10px; font-size: 14px; }
-button.primary, .tab.active, .shape-group button.active, .btn.primary { border-color: var(--accent); border-radius: 11px; background: var(--accent); color: var(--accent-text); }
-button.secondary, .utility-btn { border-color: rgba(255,255,255,.14); border-radius: 11px; background: rgba(255,255,255,.035); color: var(--text); }
-button.secondary:hover, .utility-btn:hover { border-color: rgba(239,68,68,.65); background: rgba(239,68,68,.10); color: var(--accent); }
-.tabs, .import-grid, .sample-inline-item, .fil-row { border-color: rgba(255,255,255,.10); background: rgba(255,255,255,.035); }
+#layout { grid-template-columns: minmax(250px, 294px) minmax(0, 1fr) minmax(340px, 420px); background: var(--bg); }
+#viewport { background: radial-gradient(circle at 50% 38%, rgba(59,130,246,.12), transparent 34%), linear-gradient(145deg, #0d1424 0%, #090e19 72%); }
+.sidebar { padding: 20px 18px; background: var(--panel); backdrop-filter: blur(18px); }
+.sidebar.left { border-right-color: var(--line); }
+.sidebar.right { border-left-color: var(--line); }
+.app-header { gap: 8px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.app-header h1 { font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 20px; letter-spacing: -.03em; }
+.app-subtitle { max-width: 240px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.btn-back-home { align-self: flex-start; min-height: 34px; padding: 0 12px; border-radius: 10px; background: var(--panel-2); color: var(--muted); font-size: 12px; }
+.btn-back-home:hover { background: rgba(59,130,246,.14); color: var(--accent); }
+.section { padding: 16px 0; }
+.label, details.section-collapsible > summary { color: var(--muted); font: 600 12px/1.4 'JetBrains Mono', monospace; letter-spacing: .07em; text-transform: uppercase; }
+.field label, .prow-header > label, .switch-row .switch-label { font-size: 13.5px; }
+.prow-stacked { gap: 8px; margin-bottom: 14px; }
+.prow-stacked .val, .field input, .field select, textarea, input { border-color: var(--line); border-radius: 10px; background: var(--panel-2); color: var(--text); font-size: 13.5px; }
+button { border-radius: 10px; font-size: 13.5px; }
+button.primary, .tab.active, .shape-group button.active, .btn.primary { border-color: var(--accent); border-radius: 10px; background: var(--accent); color: var(--accent-text); }
+button.secondary, .utility-btn { border-color: var(--line); border-radius: 10px; background: var(--panel-2); color: var(--text); }
+button.secondary:hover, .utility-btn:hover { border-color: rgba(59,130,246,.6); background: rgba(59,130,246,.12); color: var(--accent); }
+.tabs, .import-grid, .sample-inline-item, .fil-row { border-color: var(--line); background: var(--panel-2); }
 .tab { border-radius: 8px; color: var(--muted); }
-.drop { border-color: rgba(239,68,68,.72); outline-color: rgba(239,68,68,.20); border-radius: 14px; background: rgba(239,68,68,.045); }
+.drop { border-color: rgba(59,130,246,.68); outline-color: rgba(59,130,246,.18); border-radius: 14px; background: rgba(59,130,246,.06); }
 .sample-inline-item { border-radius: 12px; padding: 7px; }
-.sample-inline-item:hover { border-color: var(--accent); background: rgba(239,68,68,.10); }
-.sidebar-sticky-footer { margin-right: -18px; margin-left: -18px; padding: 15px 18px 18px; border-top-color: rgba(255,255,255,.10); background: rgba(22,25,27,.97); }
-#status { left: 18px; bottom: 18px; border-color: var(--line); border-radius: 12px; background: rgba(20,29,44,.92); box-shadow: 0 14px 35px rgba(0,0,0,.22); font: 500 12px/1.45 'DM Mono', monospace; }
+.sample-inline-item:hover { border-color: var(--accent); background: rgba(59,130,246,.12); }
+.sidebar-sticky-footer { position: static; bottom: auto; margin: 16px -18px 0; padding: 16px 18px 18px; border-top: 1px solid var(--line); background: var(--panel); }
+#status { left: 18px; bottom: 18px; border-color: var(--line); border-radius: 12px; background: rgba(17,24,39,.92); color: #f1f5f9; box-shadow: 0 14px 35px rgba(0,0,0,.22); font: 500 12px/1.45 'JetBrains Mono', monospace; }
 #tool-screen { display: block !important; height: 100%; min-height: 0; opacity: 1 !important; }
 #layout { width: 100%; height: 100%; min-height: 0; }
 .flex-shell, #flex-organizer { position: absolute !important; inset: 0 !important; width: 100%; height: 100%; }
@@ -96,6 +97,7 @@ button.secondary:hover, .utility-btn:hover { border-color: rgba(239,68,68,.65); 
 
 function ClickerRuntime({ mode, language, presentation = 'studio' }: { mode: ClickerMode; language: ClickerLanguage; presentation?: 'studio' | 'reference' }) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const { theme } = useAppShellController();
 
   useEffect(() => {
     const host = hostRef.current;
@@ -120,7 +122,7 @@ function ClickerRuntime({ mode, language, presentation = 'studio' }: { mode: Cli
     };
   }, [mode, language, presentation]);
 
-  return <div className="clicker-runtime" ref={hostRef} />;
+  return <div className="clicker-runtime" data-theme={theme} ref={hostRef} />;
 }
 
 export function ClickerWorkspacePage({ labels, initialMode = 'clicker', showModeTabs = true, language = 'en', presentation = 'studio' }: { labels: ClickerWorkspaceLabels; initialMode?: ClickerMode; showModeTabs?: boolean; language?: ClickerLanguage; presentation?: 'studio' | 'reference' }) {
