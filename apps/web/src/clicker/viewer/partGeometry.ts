@@ -58,6 +58,7 @@ export function partToGeometry(p: ClickerPart, fastNormals = false): THREE.Buffe
   }
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geometry.setIndex(new THREE.BufferAttribute(p.triVerts, 1));
+  if (p.name === 'raised-name') return flatImageCaps(geometry);
   if (fastNormals || p.triVerts.length > 36_000) {
     if (/^(?:top|bottom)-(?:base|color)|^hybrid-(?:bottom-)?image-/.test(p.name)) {
       return flatImageCaps(geometry);

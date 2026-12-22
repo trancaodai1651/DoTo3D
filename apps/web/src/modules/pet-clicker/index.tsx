@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { Box, Cat, Download, Focus, Layers3, PawPrint, Rabbit, RotateCcw } from 'lucide-react';
+import { memo, useEffect, useRef, useState } from 'react';
+import { Box, Download, Focus, Layers3, MousePointerClick, RotateCcw } from 'lucide-react';
 import { zipSync } from 'fflate';
+import type { MeshData } from '../../clicker/types';
 import { buildSTLPart } from '../../clicker/export/stlExport';
 import { buildThreeMF } from '../../clicker/export/threemfExport';
 import { createViewer, type Viewer } from '../../clicker/viewer/viewer';
@@ -9,18 +10,38 @@ import { useI18n } from '../../lib/i18n';
 import { useAppShellController } from '../../mvc/controllers/useAppShellController';
 import { buildLettering, loadNameFont } from './lettering';
 import {
-  DEFAULT_DESIGN, PETS, readDraft, saveDraft,
-  type BuildReply, type BuildRequest, type Pet, type PetDesign, type PetModel,
+  DEFAULT_DESIGN, PAIRS, PETS, SAMPLES, readDraft, sampleDesign, saveDraft,
+  type BuildReply, type WorkerRequest, type Pet, type PetDesign, type PetModel,
 } from './model';
+import { petArtwork, pigments } from './artwork';
+import { CAP_TRAVEL_MM } from './model';
 import './pet-clicker.css';
 
-const icons = { cat: Cat, rabbit: Rabbit, bear: PawPrint };
+const PetIcon = memo(function PetIcon({ pet }: { pet: Pet }) {
+  const art = petArtwork({ pet });
+  const colors = pigments({ ...DEFAULT_DESIGN, detailColor: PETS[pet].color });
+  const outline = art.layers.filter((layer) => layer.outline).map(({ path }) =>
+    'M' + path.map(([x, y]) => x + ',' + y).join('L') + 'Z').join('');
+  const clipId = 'pet-shape-' + pet;
+  return <svg viewBox={[-108, art.top - 6, 216, art.bottom - art.top + 12].join(' ')} aria-hidden="true">
+    <defs><clipPath id={clipId}><path d={outline} /></clipPath></defs>
+    <path d={outline} stroke="#8f604f" strokeWidth="6" fill={colors.faceColor} />
+    <g clipPath={'url(#' + clipId + ')'}>
+      {art.layers.map(({ path, color }, index) => <polygon key={index} fill={colors[color]}
+        points={path.map(([x, y]) => x + ',' + y).join(' ')} />)}
+    </g>
+  </svg>;
+});
+
+const assetRoot = new URL(import.meta.env.BASE_URL + 'clicker-assets/', document.baseURI).href;
 const copy = {
   vi: {
     title: 'Clicker Móc Khóa Thú', subtitle: 'Mặt thú bấm MX và đế tên nổi theo yêu cầu.',
+    samples: 'Mẫu có sẵn', press: 'Giữ để bấm', split: 'Tách 3MF', four: 'Gộp hồng và đỏ trên nắp (4 màu)',
+    ink: 'Nét mặt', accent: 'Mũi và tai', tongue: 'Lưỡi và chân',
     pet: 'Mẫu thú', name: 'Tên hoặc biệt danh', line1: 'Dòng 1', line2: 'Dòng 2 (tùy chọn)',
     width: 'Rộng mặt thú', fit: 'Chỉnh độ khít hốc MX', fitHint: 'Tăng giá trị nếu switch vào quá chặt.',
-    palette: 'Màu in', body: 'Đế', text: 'Tên', face: 'Mặt thú', details: 'Tai và mõm',
+    palette: 'Màu in', body: 'Đế', text: 'Tên', face: 'Mặt thú', details: 'Lông',
     preview: 'Xem mô hình 3D', assembled: 'Lắp ráp', exploded: 'Tách chi tiết', frame: 'Vừa khung',
     working: 'Đang dựng mô hình…', ready: 'Sẵn sàng xuất', exported: 'Đã lưu file.',
     meshError: 'Dựng mô hình thất bại. Thử nạp lại hoặc đổi thiết lập.',
@@ -29,15 +50,17 @@ const copy = {
     previewError: 'Không mở được WebGL. Bạn vẫn có thể xuất file khi mô hình sẵn sàng.',
     exportError: 'Lưu file thất bại. Vui lòng thử lại.',
     retry: 'Nạp lại mô hình', reset: 'Đặt lại',
-    print: 'Lắp sau khi in', instructions: 'Ấn switch MX vào hốc đế, rồi ấn mặt thú lên trục chữ thập. Lắp khoen đường kính lỗ 4,2 mm.',
+    print: 'Lắp sau khi in', instructions: 'Ấn switch MX vào hốc đế, rồi ấn mặt thú lên trục chữ thập. Luồn dây qua lỗ Ø3,6 mm.',
     orbit: 'Kéo để xoay · Cuộn để phóng · Chuột phải để dịch',
     stl: 'STL riêng (ZIP)', mf: '3MF đa màu',
   },
   en: {
     title: 'Pet Clicker Keychain', subtitle: 'A pressable MX pet face with a custom raised name.',
+    samples: 'Presets', press: 'Hold to press', split: 'Split 3MF', four: 'Combine pink and red on cap (4 colors)',
+    ink: 'Features', accent: 'Nose and ears', tongue: 'Tongue and paws',
     pet: 'Pet design', name: 'Name or nickname', line1: 'Line 1', line2: 'Line 2 (optional)',
     width: 'Face width', fit: 'MX socket fit', fitHint: 'Increase this value if the switch is too tight.',
-    palette: 'Print colors', body: 'Body', text: 'Name', face: 'Pet face', details: 'Ears and muzzle',
+    palette: 'Print colors', body: 'Body', text: 'Name', face: 'Pet face', details: 'Fur',
     preview: '3D model preview', assembled: 'Assembled', exploded: 'Exploded', frame: 'Fit',
     working: 'Building model…', ready: 'Ready to export', exported: 'File saved.',
     meshError: 'Could not build the model. Reload it or change the settings.',
@@ -46,7 +69,7 @@ const copy = {
     previewError: 'WebGL is unavailable. You can export once the model is ready.',
     exportError: 'Could not save the file. Please try again.',
     retry: 'Reload model', reset: 'Reset',
-    print: 'Assemble after printing', instructions: 'Press the MX switch into the body and the face onto the cross stem. Attach a ring through the 4.2 mm hole.',
+    print: 'Assemble after printing', instructions: 'Press the MX switch into the body and the face onto the cross stem. Thread a cord through the 3.6 mm hole.',
     orbit: 'Drag to orbit · Scroll to zoom · Right drag to pan',
     stl: 'Separate STL (ZIP)', mf: 'Color 3MF',
   },
@@ -67,10 +90,11 @@ export default function PetClickerPage() {
   const [saving, setSaving] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const viewer = useRef<Viewer | null>(null);
-  const hasFramed = useRef(false);
+  const lastFrame = useRef<string | undefined>(undefined);
   const worker = useRef<Worker | null>(null);
   const font = useRef<ReturnType<typeof loadNameFont> | null>(null);
   const sequence = useRef(0);
+  const switchRequested = useRef(false);
 
   const model = build && 'model' in build ? build.model : undefined;
   const current = build?.design === design ? build : undefined;
@@ -84,7 +108,7 @@ export default function PetClickerPage() {
     const element = host.current;
     if (!element) return;
     try {
-      const instance = createViewer(element);
+      const instance = createViewer(element, 'portrait');
       viewer.current = instance;
       return () => {
         instance.dispose();
@@ -96,22 +120,36 @@ export default function PetClickerPage() {
   }, []);
 
   useEffect(() => { viewer.current?.setTheme(theme); }, [theme]);
-  useEffect(() => { viewer.current?.setView(exploded ? 'exploded' : 'assembled'); }, [exploded]);
+
   useEffect(() => {
     const instance = viewer.current;
     if (!instance || !model) return;
-    instance.setParts(model.parts, hasFramed.current);
-    if (!hasFramed.current) {
-      instance.setCameraElevation(57);
-      instance.resetCamera();
-      hasFramed.current = true;
-    }
+    const frame = model.dimensions.map((dim) => dim.toFixed(1)).join('/');
+    instance.setParts(model.parts, frame === lastFrame.current);
+    instance.setSwitchPlacements([{ x: 0, y: 0, rotation: 0, topZ: 30 }]);
+    lastFrame.current = frame;
   }, [model]);
   useEffect(() => {
     const instance = new Worker(new URL('./geometry.worker.ts', import.meta.url), { type: 'module' });
     worker.current = instance;
+    switchRequested.current = false;
+    instance.addEventListener('message', ({ data }: MessageEvent<{ previewSwitch?: MeshData | null }>) => {
+      if (!('previewSwitch' in data)) return;
+      if (!data.previewSwitch) { switchRequested.current = false; return; }
+      viewer.current?.setSwitch(data.previewSwitch);
+      viewer.current?.setSwitchPlacements([{ x: 0, y: 0, rotation: 0, topZ: 30 }]);
+    });
     return () => { instance.terminate(); worker.current = null; };
   }, [attempt]);
+
+  useEffect(() => {
+    viewer.current?.setView(exploded ? 'exploded' : 'assembled');
+    viewer.current?.showSwitch(exploded);
+    if (exploded && !switchRequested.current && worker.current) {
+      worker.current.postMessage({ previewSwitch: true, assetRoot } satisfies WorkerRequest);
+      switchRequested.current = true;
+    }
+  }, [exploded, attempt]);
 
   useEffect(() => {
     saveDraft(design);
@@ -132,7 +170,7 @@ export default function PetClickerPage() {
         const typeface = await font.current;
         if (!active) return;
         const letters = buildLettering(typeface, [design.name, design.secondLine], design.faceWidth);
-        instance.postMessage({ id, design, ...letters } satisfies BuildRequest);
+        instance.postMessage({ id, design, ...letters, assetRoot } satisfies WorkerRequest);
       } catch (reason) {
         if (active) setBuild({ design, error: reason instanceof Error ? reason.message : 'geometry' });
       }
@@ -145,14 +183,26 @@ export default function PetClickerPage() {
     };
   }, [design, attempt]);
 
-  const exportModel = async (format: '3mf' | 'zip') => {
+  const exportModel = async (format: '3mf' | 'split' | 'zip' | 'png') => {
     if (!current || !('model' in current) || saving) return;
     setSaving(true);
     setSaveStatus(undefined);
-    const fileName = `doto3d-${design.pet}-clicker.${format}`;
+    const label = [design.name, design.secondLine].join('-').normalize('NFC')
+      .replace(/[^\p{L}\d]+/gu, '-').replace(/^-|-$/g, '');
+    const fileName = ['doto3d', design.pet, label, format === 'split' ? '3mf' : 'clicker']
+      .filter(Boolean).join('-') + (['zip', 'split'].includes(format) ? '.zip' : '.' + format);
     try {
-      const data = format === '3mf'
-        ? buildThreeMF(current.model.parts, { target: 'bambu', topOrientation: 'face-down', supports: 'off' })
+      if (format === 'png') {
+        const picture = await viewer.current?.renderToPng();
+        if (!picture) throw new Error('Preview unavailable.');
+        if (await downloadFile(picture, fileName)) setSaveStatus('saved');
+        return;
+      }
+      const parts = current.model.parts;
+      const slice = (group?: 'base' | 'top') => buildThreeMF(group ? parts.filter((p) => p.group === group) : parts,
+        { target: 'bambu', topOrientation: 'face-down', supports: 'off' });
+      const data = format === '3mf' ? slice()
+        : format === 'split' ? zipSync({ '01-mx-body.3mf': slice('base'), '02-mx-cap.3mf': slice('top') })
         : zipSync({
           '01-mx-body.stl': buildSTLPart(current.model.monochrome, 'base'),
           '02-mx-cap.stl': buildSTLPart(current.model.monochrome, 'top'),
@@ -177,6 +227,12 @@ export default function PetClickerPage() {
     <main className="pet-clicker">
       <header className="pet-clicker-header">
         <div><h1>{t.title}</h1><p>{t.subtitle}</p></div>
+        <div className="pet-clicker-samples" role="group" aria-label={t.samples}>
+          {SAMPLES.map((sample) => <button key={sample.pet} type="button"
+            onClick={() => update(sampleDesign(sample))}>
+            <i style={{ background: sample.bodyColor }} />{sample.name} {sample.secondLine}
+          </button>)}
+        </div>
         <button type="button" onClick={() => update(DEFAULT_DESIGN)}><RotateCcw size={15} />{t.reset}</button>
       </header>
       <div className="pet-clicker-workbench">
@@ -185,10 +241,9 @@ export default function PetClickerPage() {
             <legend>{t.pet}</legend>
             <div className="pet-clicker-pets">
               {(Object.keys(PETS) as Pet[]).map((pet) => {
-                const Icon = icons[pet];
                 return <button type="button" key={pet} aria-pressed={pet === design.pet}
-                  onClick={() => update({ pet, faceColor: PETS[pet].color })}>
-                  <Icon size={22} aria-hidden="true" />{PETS[pet][language]}
+                  onClick={() => update({ pet, detailColor: PETS[pet].color })}>
+                  <PetIcon pet={pet} />{PETS[pet][language]}
                 </button>;
               })}
             </div>
@@ -199,6 +254,29 @@ export default function PetClickerPage() {
               onChange={(event) => update({ name: event.target.value })} />
             <input aria-label={t.line2} placeholder={t.line2} value={design.secondLine} maxLength={18}
               onChange={(event) => update({ secondLine: event.target.value })} />
+          </fieldset>
+          <fieldset>
+            <legend>{t.palette}</legend>
+            <div className="pet-clicker-pairs">
+              {PAIRS.map(([bodyColor, textColor]) => <button type="button" key={bodyColor + textColor}
+                aria-label={t.body + ' ' + bodyColor + ' / ' + t.text + ' ' + textColor}
+                aria-pressed={bodyColor === design.bodyColor && textColor === design.textColor}
+                style={{ backgroundColor: bodyColor, color: textColor }}
+                onClick={() => update({ bodyColor, textColor })}>A</button>)}
+            </div>
+            <div className="pet-clicker-colors">
+              {([
+                ['bodyColor', t.body], ['textColor', t.text],
+                ['faceColor', t.face], ['detailColor', t.details], ['inkColor', t.ink],
+                ['accentColor', t.accent], ['tongueColor', t.tongue],
+              ] as const).map(([key, label]) => <label key={key}>
+                <input type="color" disabled={key === 'tongueColor' && design.fourColors}
+                  value={key === 'tongueColor' && design.fourColors ? design.accentColor : design[key]} onChange={(event) => update({ [key]: event.target.value })} />
+                {label}
+              </label>)}
+            </div>
+            <label className="pet-clicker-four"><input type="checkbox" checked={design.fourColors}
+              onChange={(event) => update({ fourColors: event.target.checked })} />{t.four}</label>
           </fieldset>
           <div className="pet-clicker-dimensions">
             <label><span>{t.width}<span>{design.faceWidth} mm</span></span>
@@ -211,18 +289,6 @@ export default function PetClickerPage() {
             </label>
             <small>{t.fitHint}</small>
           </div>
-          <fieldset>
-            <legend>{t.palette}</legend>
-            <div className="pet-clicker-colors">
-              {([
-                ['bodyColor', t.body], ['textColor', t.text],
-                ['faceColor', t.face], ['detailColor', t.details],
-              ] as const).map(([key, label]) => <label key={key}>
-                <input type="color" value={design[key]} onChange={(event) => update({ [key]: event.target.value })} />
-                {label}
-              </label>)}
-            </div>
-          </fieldset>
         </aside>
 
         <section className="pet-clicker-stage" aria-label={t.preview} aria-busy={!current}>
@@ -230,8 +296,24 @@ export default function PetClickerPage() {
             <div role="group" aria-label={t.preview}>
               <button type="button" aria-pressed={!exploded} onClick={() => setExploded(false)}><Box size={16} />{t.assembled}</button>
               <button type="button" aria-pressed={exploded} onClick={() => setExploded(true)}><Layers3 size={16} />{t.exploded}</button>
+              <button type="button" disabled={exploded || !model || webglError} className="pet-clicker-press"
+                onPointerDown={(event) => {
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                  viewer.current?.setCapTravel(CAP_TRAVEL_MM);
+                }}
+                onLostPointerCapture={() => viewer.current?.setCapTravel(0)}
+                onBlur={() => viewer.current?.setCapTravel(0)}
+                onKeyDown={(event) => { if (['Enter', ' '].includes(event.key)) viewer.current?.setCapTravel(CAP_TRAVEL_MM); }}
+                onKeyUp={() => viewer.current?.setCapTravel(0)}><MousePointerClick size={16} />{t.press}</button>
             </div>
-            <button type="button" disabled={!model || webglError} onClick={() => viewer.current?.resetCamera()}><Focus size={16} />{t.frame}</button>
+            <div>
+              <button type="button" disabled={!current || !!error || saving || webglError} onClick={() => void exportModel('png')}>
+                <Download size={16} />PNG
+              </button>
+              <button type="button" disabled={!model || webglError} onClick={() => viewer.current?.resetCamera()}>
+                <Focus size={16} />{t.frame}
+              </button>
+            </div>
           </div>
           <div className="pet-clicker-viewport" ref={host} />
           {webglError && <p className="pet-clicker-preview-message" role="status">{t.previewError}</p>}
@@ -251,6 +333,7 @@ export default function PetClickerPage() {
             {error && error !== 'unsupported-character' && error !== 'name-too-long' &&
               <button type="button" onClick={() => { setBuild(undefined); setAttempt(attempt + 1); }}>{t.retry}</button>}
             <button type="button" disabled={!current || !!error || saving} onClick={() => void exportModel('zip')}>{t.stl}</button>
+            <button type="button" disabled={!current || !!error || saving} onClick={() => void exportModel('split')}>{t.split}</button>
             <button type="button" className="pet-clicker-primary" disabled={!current || !!error || saving}
               onClick={() => void exportModel('3mf')}><Download size={16} />{t.mf}</button>
           </div>

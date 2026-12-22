@@ -157,7 +157,7 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     },
     badges: ['3MF / STL', 'MX'],
     featured: true,
-    keywords: ['cat', 'rabbit', 'bear', 'meo', 'tho', 'gau', 'moc khoa thu', 'switch'],
+    keywords: ['goat', 'hedgehog', 'pony', 'cat', 'rabbit', 'bear', 'de', 'nhim', 'ngua', 'meo', 'tho', 'gau', 'moc khoa thu', 'switch'],
   },
   {
     id: 'mekey-studio',

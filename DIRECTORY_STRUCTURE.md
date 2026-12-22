@@ -46,7 +46,7 @@ DoTo3D/
 │   │       │   ├── makerworld/       # Module MakerWorld China
 │   │       │   ├── clicker-lab/      # Module Clicker Lab
 │   │       │   ├── clicker-generator/# Module Clicker Generator
-│   │       │   ├── pet-clicker/      # Móc khóa thú MX, tên nổi, worker Manifold và 3MF / STL
+│   │       │   ├── pet-clicker/      # 6 mẫu thú MX, artwork.ts, worker Manifold, PNG / 3MF / STL
 │   │       │   ├── mekey-studio/     # Module MeKey Studio
 │   │       │   ├── multi-color/      # Module Multi Color
 │   │       │   ├── svg-layers/       # Module SVG Layers

@@ -38,7 +38,7 @@ Mỗi trang được đóng gói thành một **module độc lập**, **lazy-lo
 | 11 | `parametric-model-maker` | `/parametric-model-maker` | Chữ 3D lượn sóng, trình soạn thảo OpenSCAD trực tiếp, thư viện font & xuất 3MF/STL |
 | 12 | `flex-organizer` | `/flex-organizer` | Khay chia ngăn theo kích thước milimet & vách ngăn |
 | 13 | `flex-lamp` | `/flex-lamp` | Tạo chao đèn in 3D từ họa tiết, ảnh đơn sắc hoặc nhập STL/OBJ/GLB |
-| 14 | `pet-clicker` | `/pet-clicker` | Móc khóa thú bấm switch MX, tên nổi, xem 3D lắp ráp và tách chi tiết, xuất 3MF/STL |
+| 14 | `pet-clicker` | `/pet-clicker` | Sáu mặt thú MX, đế theo viền tên, giữ để bấm, xem tách switch, xuất PNG, 3MF và STL |
 
 ---
 
@@ -95,3 +95,11 @@ corepack pnpm tauri:build
 - **[PROJECT_MEMORY.md](./PROJECT_MEMORY.md)** — Bộ nhớ dự án: quyết định kiến trúc, quy ước và ràng buộc kỹ thuật bắt buộc giữ.
 - **[Clicker Móc Khóa Thú](./apps/web/src/modules/pet-clicker/README.md)** — Cách thiết kế, in, lắp và bảo trì module mới.
 - **Windows 0.1.20** được build từ commit `4d7729c`. Runner sạch đã cài, mở và gỡ ứng dụng. File tải công khai trả HTTP 200, có ProductVersion `0.1.20` và SHA-256 khớp tệp đính kèm. Đây là bộ cài trực tiếp do kho chưa có khóa ký Tauri. [GitHub Release](https://github.com/trancaodai1651/DoTo3D/releases/tag/v0.1.20) · [Kết quả đóng gói](https://github.com/trancaodai1651/DoTo3D/actions/runs/51035685092)
+
+## 6. Bàn giao Clicker Móc Khóa Thú 0.1.21
+
+Chọn mẫu bằng tên để nạp đầy đủ màu và chữ. Chọn hình con vật ở bảng bên để giữ tên đang nhập. Kiểm tra dáng chính diện, giữ để bấm, xoay mô hình và xem tách chi tiết. Với máy bốn khe màu, bật gộp màu nắp và chọn **Tách 3MF**.
+
+- Bốn mẫu theo hai video gồm dê Hải Đăng, nhím Uyên Nhím, ngựa MUN và mèo Hồng Vân. Vẫn có thỏ và gấu. Tên dùng Nunito 1000 có dấu tiếng Việt, cao nổi 1 mm. Lỗ khoen Ø3,6 mm nằm giữa đỉnh và có mặt vát phía sau.
+- Đã chạy typecheck, build web và API. 134 kiểm thử geometry đạt, một kiểm thử có sẵn bỏ qua, 6 kiểm thử API đạt. Có kiểm tra lỗ xuyên, tách vật thể, vùng màu, hành trình 4 mm và mặt đáy STL.
+- Xem [hướng dẫn module](./apps/web/src/modules/pet-clicker/README.md) để chọn cách in. Chưa in vật lý hoặc đo mẫu gốc. Cần in thử và kiểm tra độ khít thật trước sản xuất hàng loạt.

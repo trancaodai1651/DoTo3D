@@ -50,6 +50,8 @@ export interface Viewer {
   zoom(scale: number): void;
   /** Re-frame the generated assembly using its current bounds. */
   resetCamera(): void;
+  /** Move just the keycap along its switch axis for a travel preview. */
+  setCapTravel(mm: number): void;
   /** Set an isometric camera tilt while keeping the orbit target and distance. */
   setCameraElevation(degrees: number): void;
   /** Match CAD top/orbit modes while preserving the current model bounds. */
@@ -76,7 +78,7 @@ function color(rgb: RGB): THREE.Color {
   return new THREE.Color().setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, THREE.SRGBColorSpace);
 }
 
-export function createViewer(container: HTMLElement): Viewer {
+export function createViewer(container: HTMLElement, framing: 'cad' | 'portrait' = 'cad'): Viewer {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(container.clientWidth, container.clientHeight);
@@ -105,7 +107,7 @@ export function createViewer(container: HTMLElement): Viewer {
   scene.background = new THREE.Color(currentTheme === 'dark' ? 0x15171c : 0xf3f4f6);
 
   const camera = new THREE.PerspectiveCamera(
-    45,
+    framing === 'portrait' ? 24 : 45,
     container.clientWidth / container.clientHeight,
     0.1,
     5000,
@@ -125,6 +127,23 @@ export function createViewer(container: HTMLElement): Viewer {
   const fill = new THREE.DirectionalLight(0xffffff, 0);
   const back = new THREE.DirectionalLight(0xffffff, 0);
   scene.add(fill, back);
+  if (framing === 'portrait') {
+    // Keep dyed plastic close to the filament swatches, with contact shadows
+    // on the name, socket rim and moving keycap.
+    scene.environment = null;
+    ambient.intensity = 1.22;
+    key.position.set(-45, 55, 85);
+    key.intensity = 2.32;
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    Object.assign(key.shadow.camera, { left: -65, right: 65, top: 65, bottom: -65, near: 1, far: 210 });
+    key.shadow.camera.updateProjectionMatrix();
+    key.shadow.normalBias = 0.045;
+    key.shadow.bias = -0.00013;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.shadowMap.autoUpdate = false;
+  }
   let referenceRendering = false;
   let orbitMode = false;
 
@@ -132,7 +151,8 @@ export function createViewer(container: HTMLElement): Viewer {
   let grid: THREE.GridHelper | null = null;
   let gridAccentOverride: number | null = null;
   let gridSecondaryOverride: number | null = null;
-  let gridVisible = true;
+  let gridVisible = framing !== 'portrait';
+  let travel = 0;
   const printBedGroup = new THREE.Group();
   scene.add(printBedGroup);
   let texturedBed: THREE.CanvasTexture | null = null;
@@ -275,7 +295,9 @@ export function createViewer(container: HTMLElement): Viewer {
     const offset = previousOffset?.clone() ?? camera.position.clone().sub(controls.target);
     const finiteOffset = offset.toArray().every(Number.isFinite);
     const previousDistance = finiteOffset ? offset.length() : 0;
-    const direction = finiteOffset && offset.lengthSq() > 0.0001
+    const direction = framing === 'portrait' && !preserveCamera
+      ? (viewMode === 'exploded' ? new THREE.Vector3(0.38, -1, 0.65) : new THREE.Vector3(0, -0.28, 1)).normalize()
+      : finiteOffset && offset.lengthSq() > 0.0001
       ? offset.normalize()
       : new THREE.Vector3(1, -1, 0.75).normalize();
     const verticalFov = THREE.MathUtils.degToRad(camera.fov);
@@ -383,12 +405,13 @@ export function createViewer(container: HTMLElement): Viewer {
       const mat = new THREE.MeshStandardMaterial({
         color: color(p.colorRgb),
         metalness: referenceRendering ? 0.1 : 0.0,
-        roughness: referenceRendering ? 0.4 : 0.5,
+        roughness: framing === 'portrait' ? 0.81 : referenceRendering ? 0.4 : 0.5,
         envMapIntensity: referenceRendering ? 1 : 0.15,
         side: THREE.DoubleSide, // so the interior shows in section view
       });
       materials.push(mat);
       const mesh = new THREE.Mesh(partToGeometry(p, fastNormals), mat);
+      mesh.castShadow = mesh.receiveShadow = framing === 'portrait';
       mesh.userData.partIndex = i; // raycast hit -> part/material index
       mesh.userData.partName = p.name; // essential for live preview and syncing heights
       mesh.userData.extrudeRegions = p.extrudeRegions;
@@ -438,8 +461,10 @@ export function createViewer(container: HTMLElement): Viewer {
   }
 
   function applyView() {
-    capGroup.position.z = viewMode === 'exploded' ? explodeOffset : 0;
+    if (renderer.shadowMap.enabled) renderer.shadowMap.needsUpdate = true;
+    capGroup.position.z = viewMode === 'exploded' ? explodeOffset : -travel;
     for (const mesh of partMeshes) {
+      if (framing === 'portrait') mesh.castShadow = viewMode !== 'exploded' || mesh.parent === bodyGroup;
       const index = (mesh.userData as { moduleIndex?: number }).moduleIndex;
       const split = modularSplit && modularCount > 1 && typeof index === 'number'
         ? (index - (modularCount - 1) / 2) * MODULAR_SPLIT_EXTRA
@@ -729,6 +754,10 @@ export function createViewer(container: HTMLElement): Viewer {
     renderer.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    if (framing === 'portrait' && partMeshes.length) {
+      const pan = controls.target.clone().sub(new THREE.Vector3(0, 0, cameraFrameHeight / 2));
+      frameCenteredSize(generatedFrameSize(), true, undefined, pan);
+    }
   }
   window.addEventListener('resize', onResize);
   const resizeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(onResize);
@@ -840,7 +869,7 @@ export function createViewer(container: HTMLElement): Viewer {
 
   function pickIndexAt(clientX: number, clientY: number): number | null {
     pickedRegionName = undefined;
-    if (partMeshes.length === 0) return null;
+    if (partMeshes.length === 0 || framing === 'portrait') return null;
     const rect = renderer.domElement.getBoundingClientRect();
     pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
@@ -936,6 +965,10 @@ export function createViewer(container: HTMLElement): Viewer {
     const offset = camera.position.clone().sub(controls.target).multiplyScalar(safeScale);
     camera.position.copy(controls.target).add(offset);
     controls.update();
+  }
+  function setCapTravel(mm: number) {
+    travel = mm;
+    applyView();
   }
   function resetCamera() {
     if (referenceRendering) setOrbitMode(orbitMode);
@@ -1074,6 +1107,7 @@ export function createViewer(container: HTMLElement): Viewer {
     switchMaterial?.dispose();
     controls.dispose();
     pmrem.dispose();
+    key.shadow.dispose();
     renderer.dispose();
     renderer.domElement.remove();
   }
@@ -1109,6 +1143,7 @@ export function createViewer(container: HTMLElement): Viewer {
     clearHighlight,
     zoom,
     resetCamera,
+    setCapTravel,
     setCameraElevation,
     setOrbitMode,
     setGridPalette,

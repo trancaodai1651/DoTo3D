@@ -1,6 +1,6 @@
 [package]
 name = "hometown-modular-lamp"
-version = "0.1.20"
+version = "0.1.21"
 description = "Offline designer shell for DoTo3D"
 authors = ["DoTo3D"]
 edition = "2021"
