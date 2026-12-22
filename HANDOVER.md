@@ -105,3 +105,9 @@ Chọn mẫu bằng tên để nạp đầy đủ màu và chữ. Chọn hình c
 - Xem [hướng dẫn module](./apps/web/src/modules/pet-clicker/README.md) để chọn cách in. Chưa in vật lý hoặc đo mẫu gốc. Cần in thử và kiểm tra độ khít thật trước sản xuất hàng loạt.
 - Tag 0.1.21 chỉ dùng để đối chiếu. Đã dừng phát hành trước khi có bộ cài do lỗi xuất G-code nắp nhím và ngựa. Từ 0.1.22, tệp cấu hình 3MF Bambu có đủ phần tử khởi tạo và kết thúc cho từng màu.
 - Kiểm tra trên Bambu Studio 2.9.2.65 với cấu hình dự án A1 0,4 mm, lớp 0,2 mm. Cả 12 file 3MF của 4 mẫu mặc định đã cắt lớp và xuất G-code cục bộ, gồm 4 file ghép, 4 đế và 4 nắp giới hạn bốn màu. Cả 8 STL đặt đáy ở Z = 0 và mỗi cạnh thuộc hai tam giác. Không gửi lệnh đến máy in.
+
+### Phát hành Windows 0.1.22
+
+- [Mã nguồn 08da628](https://github.com/trancaodai1651/DoTo3D/commit/08da62824907ccb2cea3db3d4380cf0f4cbfb486) trên `main` và tag `v0.1.22`. [CI](https://github.com/trancaodai1651/DoTo3D/actions/runs/51045326180) và [đóng gói Windows](https://github.com/trancaodai1651/DoTo3D/actions/runs/51045326166) đã đạt. Máy chạy Windows của GitHub đã cài, kiểm tra phiên bản, mở ứng dụng và gỡ thành công.
+- [Bộ cài Windows x64](https://github.com/trancaodai1651/DoTo3D/releases/download/v0.1.22/DoTo3D-Windows-x64.exe) cài trực tiếp, chưa ký cập nhật Tauri. Tải lại công khai trả HTTP 200, ProductVersion 0.1.22, SHA-256 `b627bc8d2ac9a12691e284959e2938c56c804bd86a36d42e34f87bf6e295214e`, trùng [tệp kiểm tra](https://github.com/trancaodai1651/DoTo3D/releases/download/v0.1.22/DoTo3D-Windows-x64.exe.sha256).
+- [Gói mẫu](https://github.com/trancaodai1651/DoTo3D/releases/download/v0.1.22/DoTo3D-Pet-Clicker-0.1.22.zip) đã tải lại và đối chiếu SHA-256 với bản kiểm thử. Giải nén và mở `Xem-mau.html` để chọn mẫu và xem hướng dẫn lắp. Ảnh là kết xuất từ ứng dụng.
