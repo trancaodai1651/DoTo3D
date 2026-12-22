@@ -94,4 +94,4 @@ corepack pnpm tauri:build
 - **[DIRECTORY_STRUCTURE.md](./DIRECTORY_STRUCTURE.md)** — Cây thư mục đầy đủ của toàn bộ monorepo.
 - **[PROJECT_MEMORY.md](./PROJECT_MEMORY.md)** — Bộ nhớ dự án: quyết định kiến trúc, quy ước và ràng buộc kỹ thuật bắt buộc giữ.
 - **[Clicker Móc Khóa Thú](./apps/web/src/modules/pet-clicker/README.md)** — Cách thiết kế, in, lắp và bảo trì module mới.
-- **[Phát hành Windows 0.1.20](https://github.com/trancaodai1651/DoTo3D/releases/tag/v0.1.20)** — Bộ cài x64 và SHA-256. Bản cài trực tiếp dùng khi kho phát hành chưa có khóa ký Tauri.
+- **Windows 0.1.20** được build từ commit `4d7729c`. Runner sạch đã cài, mở và gỡ ứng dụng. File tải công khai trả HTTP 200, có ProductVersion `0.1.20` và SHA-256 khớp tệp đính kèm. Đây là bộ cài trực tiếp do kho chưa có khóa ký Tauri. [GitHub Release](https://github.com/trancaodai1651/DoTo3D/releases/tag/v0.1.20) · [Kết quả đóng gói](https://github.com/trancaodai1651/DoTo3D/actions/runs/51035685092)

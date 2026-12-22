@@ -10,6 +10,7 @@
 | MakerWorld China | `/makerworld` | `apps/web/src/modules/makerworld` | Xem cấu hình bàn in và tải file 3MF |
 | Clicker Lab | `/clicker` | `apps/web/src/modules/clicker-lab` | Tạo clicker MX từ ảnh/SVG/icon/chữ |
 | Clicker Generator | `/Clicker-Generator` | `apps/web/src/modules/clicker-generator` | Giao diện chuẩn Clicker Generator |
+| Clicker Móc Khóa Thú | `/pet-clicker` | `apps/web/src/modules/pet-clicker` | Mặt thú bấm MX, tên nổi, 3MF đa màu và hai STL |
 | MeKey Studio | `/mekey-studio` | `apps/web/src/modules/mekey-studio` | Tạo hàng loạt móc khóa chữ đa màu 3MF |
 | Multi Color | `/multi-color` | `apps/web/src/modules/multi-color` | Tách ảnh màu phẳng thành lớp AMS |
 | SVG Layers | `/svg-layers` | `apps/web/src/modules/svg-layers` | Dựng khối các lớp vector SVG |
