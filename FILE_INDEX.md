@@ -74,7 +74,7 @@
 | `apps/web/src/modules/makerworld/index.tsx` | Entrypoint cô lập của MakerWorld China |
 | `apps/web/src/modules/clicker-lab/index.tsx` | Entrypoint cô lập của Clicker Lab |
 | `apps/web/src/modules/clicker-generator/index.tsx` | Entrypoint cô lập của Clicker Generator |
-| `apps/web/src/modules/pet-clicker/index.tsx` | 6 mẫu thú MX, đế rỗng, tên tối đa 6 dòng, phông và bộ màu, PNG, 3MF ghép/tách và STL. Xem `StudioControls.tsx`, `collection.ts`, `image.ts` cho ảnh, logo và bộ sưu tập, `fillet.ts` và `relief.ts` cho bo mép và vùng nổi |
+| `apps/web/src/modules/pet-clicker/index.tsx` | 6 mẫu thú MX, đế rỗng, tên tối đa 6 dòng, phông DoTo Round (`scripts/build-pet-font.py`, `apps/web/public/clicker-assets/fonts/DoTo-Round.ttf`) và bộ màu, PNG, 3MF ghép/tách và STL. Xem `StudioControls.tsx`, `collection.ts`, `image.ts` cho ảnh, logo và bộ sưu tập, `fillet.ts` và `relief.ts` cho bo mép và vùng nổi |
 | `apps/web/src/modules/mekey-studio/index.tsx` | Entrypoint cô lập của MeKey Studio |
 | `apps/web/src/modules/multi-color/index.tsx` | Entrypoint cô lập của Multi Color |
 | `apps/web/src/modules/svg-layers/index.tsx` | Entrypoint cô lập của SVG Layers |

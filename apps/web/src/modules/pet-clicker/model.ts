@@ -50,11 +50,12 @@ export interface PetDesign {
   accentColor: string;
   inkColor: string;
   tongueColor: string;
+  trimColor: string;
   fourColors: boolean;
 }
 
 export function petColors(pet: Pet) {
-  return { detailColor: PETS[pet].color, faceColor: pet === 'pony' ? '#dbc096' : ivory,
+  return { trimColor: pet === 'cat' ? '#ca6137' : pink, detailColor: PETS[pet].color, faceColor: pet === 'pony' ? '#dbc096' : ivory,
     accentColor: pet === 'pony' ? ivory : '#f8a4ac' };
 }
 
@@ -78,9 +79,9 @@ export const PAIRS = [
 
 export function sampleDesign(sample: typeof SAMPLES[number]): PetDesign {
   return {
-    ...sample, extraLines: [], fontId: 'Nunito-1000', fontSize: { goat: 10, hedgehog: 9, pony: 9.5, cat: 9.5 }[sample.pet],
-    wall: 1.9, labelGap: 0, tapered: true, rounding: 1.3, relief: true, heights: {}, logoSize: 15, logoRegion: -1,
-    photo: undefined, logo: undefined, faceWidth: 40, socketFit: 0, ...petColors(sample.pet), inkColor: '#38282a',
+    ...sample, extraLines: [], fontId: 'DoTo-Round', fontSize: { goat: 11, hedgehog: 9.25, pony: 10.75, cat: 9.5 }[sample.pet],
+    wall: 1.9, labelGap: 0, tapered: true, rounding: 1.4, relief: true, heights: {}, logoSize: 15, logoRegion: -1,
+    photo: undefined, logo: undefined, faceWidth: 40, socketFit: 0, ...petColors(sample.pet), inkColor: '#302323',
     tongueColor: '#e53746', fourColors: false,
   };
 }
@@ -132,6 +133,7 @@ export function restoreDesign(saved: (Partial<PetDesign> & { thirdLine?: string 
       detailColor: color(saved.detailColor, DEFAULT_DESIGN.detailColor),
       accentColor: color(saved.accentColor, DEFAULT_DESIGN.accentColor),
       inkColor: color(saved.inkColor, DEFAULT_DESIGN.inkColor),
+      trimColor: color(saved.trimColor, saved.pet === 'cat' ? petColors('cat').trimColor : pink),
       tongueColor: color(saved.tongueColor, DEFAULT_DESIGN.tongueColor),
       fourColors: saved.fourColors === true,
     };

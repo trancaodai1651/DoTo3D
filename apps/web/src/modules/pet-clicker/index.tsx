@@ -322,14 +322,16 @@ export default function PetClickerPage() {
                 ['bodyColor', t.body], ['textColor', t.text],
                 ['faceColor', t.face], ['detailColor', t.details], ['inkColor', t.ink],
                 ['accentColor', design.pet === 'pony' ? (vi ? 'Mõm và bụng' : 'Muzzle') : t.accent], ['tongueColor', t.tongue],
-              ] as const).filter(([key]) => !design.photo || key === 'bodyColor' || key === 'textColor').map(([key, label]) => <label key={key}>
-                <input type="color" disabled={key === 'tongueColor' && design.fourColors}
-                  value={key === 'tongueColor' && design.fourColors ? pigments(design).tongueColor : design[key]} onChange={(event) => update({ [key]: event.target.value })} />
+                ['trimColor', design.pet === 'pony' ? (vi ? 'Lòng tai' : 'Inner ears') : (vi ? 'Vằn tay' : 'Arm stripes')],
+              ] as const).filter(([key]) => key !== 'trimColor' || ['cat', 'pony'].includes(design.pet))
+                .filter(([key]) => !design.photo || key === 'bodyColor' || key === 'textColor').map(([key, label]) => <label key={key}>
+                <input type="color" disabled={(key === 'tongueColor' || key === 'trimColor') && design.fourColors}
+                  value={(key === 'tongueColor' || key === 'trimColor') && design.fourColors ? pigments(design)[key] : design[key]} onChange={(event) => update({ [key]: event.target.value })} />
                 {label}
               </label>)}
             </div>
             {!design.photo && <label className="pet-clicker-four"><input type="checkbox" checked={design.fourColors}
-              onChange={(event) => update({ fourColors: event.target.checked })} />{design.pet === 'pony' ? (vi ? 'Gộp lưỡi và bờm (4 màu)' : 'Merge tongue and mane (4 colors)') : t.four}</label>}
+              onChange={(event) => update({ fourColors: event.target.checked })} />{['cat', 'pony'].includes(design.pet) ? (vi ? 'Gộp màu nắp cho AMS 4 khe' : 'Merge cap colors for 4-slot AMS') : t.four}</label>}
             <Palettes design={design} update={update} vi={vi} />
           </fieldset>
           <div className="pet-clicker-dimensions">

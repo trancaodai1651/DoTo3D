@@ -102,13 +102,14 @@ export function Measure({ title, value, min, max, step, change }: {
       onChange={(e) => change(e.target.valueAsNumber)} /></label></div>;
 }
 
-const colors = ['bodyColor', 'textColor', 'faceColor', 'detailColor', 'accentColor', 'tongueColor', 'inkColor'] as const;
+const colors = ['bodyColor', 'textColor', 'faceColor', 'detailColor', 'accentColor', 'tongueColor', 'inkColor', 'trimColor'] as const;
 type Palette = { title: string; values: Pick<PetDesign, typeof colors[number] | 'fourColors'>; photo?: string[] };
 const storageKey = 'doto3d-pet-palettes-v1';
 function loadPalettes(): Palette[] {
   const rows: Palette[] = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
   if (!Array.isArray(rows) || !rows.every((row) => typeof row.title === 'string' &&
-    colors.every((key) => /^#[\da-f]{6}$/i.test(row.values[key])) &&
+    colors.every((key) => (key === 'trimColor' && row.values[key] === undefined)
+      || /^#[\da-f]{6}$/i.test(row.values[key])) &&
     (!row.photo || (Array.isArray(row.photo) && row.photo.every((v) => /^#[\da-f]{6}$/i.test(v)))))) throw new Error();
   return rows;
 }
@@ -134,14 +135,14 @@ export function Palettes({ design, vi, update }: Props) {
   return <>
     <div className="pet-list">{rows?.map((p) => <button type="button" key={p.title} onClick={() => {
       const patch: Partial<PetDesign> = { fourColors: p.values.fourColors === true };
-      for (const k of colors) patch[k] = p.values[k];
+      for (const k of colors) if (p.values[k]) patch[k] = p.values[k];
       if (design.photo && p.photo) patch.photo = { ...design.photo, regions: design.photo.regions.map((r, i) =>
         ({ ...r, color: p.photo?.[i] ?? r.color })) };
       update(patch);
       setName(p.title);
     }}>
       <span className="pet-swatches">{[p.values.bodyColor, p.values.textColor,
-        ...(p.photo ?? colors.slice(2).map((k) => p.values[k]))].map((color, i) =>
+        ...(p.photo ?? colors.slice(2).map((k) => p.values[k]).filter(Boolean))].map((color, i) =>
           <i key={i} style={{ background: color }} />)}</span>{p.title}
     </button>)}</div>
     <input value={name} aria-label={label} placeholder={label} maxLength={40} onChange={(e) => setName(e.target.value)} />

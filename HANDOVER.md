@@ -184,3 +184,18 @@ Chọn mẫu bằng tên để nạp đầy đủ màu và chữ. Chọn hình c
 | Hồng Vân | 44,5 × 63,3 × 23,2 | 52,0 × 68,2 × 23,2 |
 
 Đối chiếu hai góc dê và ba mẫu còn lại. Dáng tóc, nét chữ và viền đế, nhịp gai nhím, đuôi ngựa, mảng lông mèo và màu vật liệu còn phụ thuộc hình tham chiếu và góc chụp. Chưa có CAD gốc hay bản in đối chứng.
+
+## 12. Pet Clicker 0.1.28 · Bốn mẫu, Windows và macOS
+
+Đối chiếu [bốn mẫu trên khay](https://www.tiktok.com/@dinostudio_in3d/video/7716922827869572372) và [cận cảnh Hải Đăng](https://www.tiktok.com/@dinostudio_in3d/video/7715807824634187009). Bấm tên ở hàng trên để nạp trọn mẫu. Phông DoTo Round tự vẽ theo ảnh. Nét chữ H của phông cao theo thông số cỡ chữ, chiều cao phần nổi mặc định 1,2 mm. Mép trên chữ bo 0,56 mm khi viền đế bo 1,4 mm. Giữ nguyên ID phông cũ trong thiết kế đã lưu.
+
+| Mẫu | Cỡ H | Kích thước lắp ráp (mm) | Chi tiết đã sửa |
+| --- | ---: | --- | --- |
+| Hải Đăng | 11 | 44,5 × 68,2 × 23,4 | Nét Đ, dấu hỏi, chân g, sừng, tóc, tai, móng, cằm và miệng |
+| Uyên Nhím | 9,25 | 44,5 × 65,7 × 23,2 | Gai không đều, yếm rộng, tai, mũi, tay lệch |
+| MUN | 10,75 | 44,5 × 53,4 × 23,6 | Bờm, đuôi, lòng tai hồng, mõm, móng và lỗ mũi |
+| Hồng Vân | 9,5 | 44,5 × 62,2 × 23,2 | Thu hai dòng theo vị trí dấu và đuôi g, thêm vằn tay, chỉnh trán, mắt, râu và miệng |
+
+- Xem [hướng dẫn](./apps/web/src/modules/pet-clicker/README.md). So sánh PNG của WebGL và mô hình trong 3MF. Ảnh tham chiếu chỉ lưu cục bộ. Dáng cong, nét, màu và tỷ lệ dựa trên video có phối cảnh. Chưa có CAD, phông gốc hoặc phép đo trên bản in. Chưa thử lắp công tắc thật.
+- Tám STL xuất từ giao diện có Z nhỏ nhất bằng 0, không có cạnh hở hay trùng. Bambu Studio 2.9.2.65 cắt lớp thành công 12 dự án gồm bốn bộ đầy đủ màu, bốn đế hai màu và bốn nắp bốn màu ở lớp 0,2 mm. Nắp nổi in ngửa và bật hỗ trợ bên dưới. Đã kiểm tra riêng trường hợp lỗi khoen dê ở đầu cung bo và móng ngựa ở 47,5 mm.
+- Typecheck, build web, API đạt. 146 bài Vitest đạt, một bài clickerExportTopology bỏ qua, 6 bài API và 4 bài Rust đạt. Giữ kiểm tra thể tích đơn sắc so với các vùng màu, lỗ 3,6 mm và hành trình 4 mm.

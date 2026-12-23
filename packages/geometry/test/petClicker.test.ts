@@ -33,7 +33,7 @@ describe('Pet clicker print geometry', () => {
   beforeAll(async () => {
     wasm = await Module();
     wasm.setup();
-    font = parseNameFont(loadAsset('fonts/Nunito-1000.ttf'));
+    font = parseNameFont(loadAsset('fonts/DoTo-Round.ttf'));
   });
 
   it('lays out Vietnamese accents and keeps blank plates and invalid input predictable', () => {
@@ -61,6 +61,26 @@ describe('Pet clicker print geometry', () => {
         else expect(areas[0]).toBeCloseTo(areas[3], 5);
       }
     } finally { context.cleanup(); }
+  });
+
+  it('keeps the rounded Vietnamese counters open and nests accents beside descenders', () => {
+    expect(DEFAULT_DESIGN.fontId).toBe('DoTo-Round');
+    expect(restoreDesign({ fontId: 'Nunito-1000' }).fontId).toBe('Nunito-1000');
+    for (const c of 'Đagêồ') {
+      const paths = buildLettering(font, [c], 9.5).lettering;
+      const section = new wasm.CrossSection(paths, 'NonZero');
+      const ink = section.offset(9.5 * 0.014, 'Round');
+      expect(ink.toPolygons().some((ring) => ring.reduce((area, [x, y], i) => {
+        const next = ring[(i + 1) % ring.length];
+        return area + x * next[1] - y * next[0];
+      }, 0) < -0.5), c).toBe(true);
+      ink.delete();
+      section.delete();
+    }
+    const line = (text: string) => buildLettering(font, [text], 9.5).labelHeight;
+    const both = buildLettering(font, ['Hồng', 'Vân'], 9.5);
+    expect(both.labelHeight).toBeLessThan(line('Hồng') + line('Vân'));
+    expect(buildLettering(font, ['Nguyễn', 'Đức', 'Thủy', 'Quỳnh', 'Ước', 'Mỹ'], 8).labelHeight).toBeLessThan(125);
   });
 
   it('keeps physical text size constant across lines, pet widths and old drafts', () => {
@@ -171,6 +191,9 @@ describe('Pet clicker print geometry', () => {
   it.each([
     { pet: 'goat', faceWidth: 40, socketFit: 0 },
     { pet: 'goat', faceWidth: 30, socketFit: 3 },
+    { pet: 'cat', faceWidth: 40, socketFit: 0 },
+    { pet: 'hedgehog', faceWidth: 40, socketFit: 0 },
+    { pet: 'pony', faceWidth: 40, socketFit: 0 },
     { pet: 'pony', faceWidth: 36, socketFit: 0 },
     { pet: 'pony', faceWidth: 47.5, socketFit: 0 },
     { pet: 'hedgehog', faceWidth: 36, socketFit: 0 },
@@ -265,7 +288,7 @@ describe('Pet clicker print geometry', () => {
       const config = JSON.parse(strFromU8(separate['Metadata/project_settings.config']));
       expect(config.filament_start_gcode).toHaveLength(config.filament_colour.length);
       expect(config.filament_end_gcode).toHaveLength(config.filament_colour.length);
-      expect(config.filament_colour.length).toBeLessThanOrEqual(group === 'base' ? 2 : design.fourColors ? 4 : 5);
+      expect(config.filament_colour.length).toBeLessThanOrEqual(group === 'base' ? 2 : design.fourColors ? 4 : pet === 'cat' || pet === 'pony' ? 6 : 5);
 
       const bytes = buildSTLPart(model.monochrome, group, model.faceUp);
       const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);

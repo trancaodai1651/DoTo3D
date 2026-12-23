@@ -19,20 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       signed: ${{ steps.bundles.outputs.signed }}
-      matrix: ${{ steps.bundles.outputs.matrix }}
     steps:
       - id: bundles
         env:
           SIGNING_CONFIGURED: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
         run: |
           echo "signed=$SIGNING_CONFIGURED" >> "$GITHUB_OUTPUT"
-          windows='{"os":"windows-latest","bundle":"nsis"}'
-          mac='{"os":"macos-latest","bundle":"app,dmg","target":"universal-apple-darwin"}'
-          if [ "$SIGNING_CONFIGURED" = true ]; then
-            echo "matrix={\"include\":[$windows,$mac]}" >> "$GITHUB_OUTPUT"
-          else
-            echo "matrix={\"include\":[$windows]}" >> "$GITHUB_OUTPUT"
-          fi
 
   desktop:
     name: Desktop ${{ matrix.os }}
@@ -40,7 +32,13 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+      matrix:
+        include:
+          - os: windows-latest
+            bundle: nsis
+          - os: macos-latest
+            bundle: app,dmg
+            target: universal-apple-darwin
     steps:
       - uses: actions/checkout@v4
         with:
@@ -70,8 +68,17 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
           VITE_API_URL: ${{ vars.VITE_API_URL }}
+      - name: Build macOS Universal DMG for manual installation
+        if: runner.os == 'macOS' && needs.plan.outputs.signed != 'true'
+        run: |
+          echo '{"bundle":{"createUpdaterArtifacts":false,"macOS":{"signingIdentity":"-"}}}' > "$RUNNER_TEMP/manual.json"
+          pnpm --filter @hometown/desktop exec tauri build --target universal-apple-darwin --bundles app,dmg --config "$RUNNER_TEMP/manual.json" --ci
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
       - name: Build Windows installer for manual installation
-        if: needs.plan.outputs.signed != 'true'
+        if: runner.os == 'Windows' && needs.plan.outputs.signed != 'true'
         shell: pwsh
         run: |
           $override = Join-Path $env:RUNNER_TEMP 'doto3d-manual-installer.json'
@@ -135,8 +142,20 @@ jobs:
           binary="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")"
           lipo -archs "$app/Contents/MacOS/$binary"
           lipo "$app/Contents/MacOS/$binary" -verify_arch arm64 x86_64
+          version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")"
+          test "$version" = "$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")"
+          ditto "$app" "$RUNNER_TEMP/DoTo3D.app"
+          "$RUNNER_TEMP/DoTo3D.app/Contents/MacOS/$binary" &
+          pid=$!
+          sleep 10
+          kill -0 "$pid"
+          kill "$pid"
+          wait "$pid" || true
           mkdir -p release-assets
           cp "$artifact" 'release-assets/DoTo3D-macOS-universal.dmg'
+      - name: Collect signed macOS updater
+        if: runner.os == 'macOS' && needs.plan.outputs.signed == 'true'
+        run: |
           updater="$(find apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos -name '*.app.tar.gz' -print -quit)"
           test -n "$updater"
           cp "$updater" 'release-assets/DoTo3D-macOS-universal.app.tar.gz'
@@ -169,7 +188,9 @@ jobs:
         run: node scripts/create-updater-manifest.mjs release-assets "$RELEASE_TAG"
       - name: Write installer checksum
         working-directory: release-assets
-        run: sha256sum DoTo3D-Windows-x64.exe > DoTo3D-Windows-x64.exe.sha256
+        run: |
+          sha256sum DoTo3D-Windows-x64.exe > DoTo3D-Windows-x64.exe.sha256
+          sha256sum DoTo3D-macOS-universal.dmg > DoTo3D-macOS-universal.dmg.sha256
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag || github.ref_name }}

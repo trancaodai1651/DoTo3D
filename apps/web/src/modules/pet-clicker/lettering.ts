@@ -49,11 +49,31 @@ export function buildLettering(font: Awaited<ReturnType<typeof loadNameFont>>, n
   const scale = fontSize / (Math.max(...ys) - Math.min(...ys));
   if (!Number.isFinite(scale) || scale <= 0) throw new Error('unsupported-character');
   let depth = 0;
+  // A descender on the right and a tone mark in the middle need not
+  // reserve two full strips across the entire name. Compare contour boxes
+  // in mm and allow at most 30% of the cap height to interleave.
+  const compact = font.data.familyName === 'DoTo Round';
+  const previous: { left: number; right: number; bottom: number }[] = [];
   const lettering: Ring[] = measured.flatMap(({ rings, center, span, top, height }, index) => {
-    if (index) depth += 1;
-    if (span * scale > 150 || depth + height * scale > 125) throw new Error('name-too-long');
-    const start = depth;
-    depth += height * scale;
+    let start = index ? depth + 1 : 0;
+    if (compact) {
+      const boxes = rings.map((ring) => {
+        const x = ring.map((v) => (v.x - center) * scale);
+        const y = ring.map((v) => (top - v.y) * scale);
+        return { left: Math.min(...x), right: Math.max(...x), top: Math.min(...y), bottom: Math.max(...y) };
+      });
+      if (index) start -= fontSize * 0.3;
+      for (const box of boxes) {
+        for (const above of previous) {
+          if (above.left < box.right + 1 && box.left < above.right + 1) {
+            start = Math.max(start, above.bottom + 1 - box.top);
+          }
+        }
+      }
+      for (const box of boxes) previous.push({ ...box, bottom: start + box.bottom });
+    }
+    depth = Math.max(depth, start + height * scale);
+    if (span * scale > 150 || depth > 125) throw new Error('name-too-long');
     return rings.map((ring) => ring.map(({ x, y }): [number, number] => [
       (x - center) * scale, (y - top) * scale - start,
     ]));

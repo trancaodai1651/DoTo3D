@@ -162,10 +162,12 @@ export function buildPetClicker(
     let logo: CrossSection | undefined;
     let plate = shell;
     let depth = labelHeight;
+    const roundFont = design.fontId === 'DoTo-Round';
     if (lettering.length) {
       const letters = track(new wasm.CrossSection(lettering, 'NonZero'));
       // Give the rounded preset a fuller stroke while preserving small counters.
-      const stroke = design.fontId === 'Nunito-1000' ? Math.min(0.31, design.fontSize * 0.031) : 0.085;
+      const stroke = roundFont ? design.fontSize * 0.014
+        : design.fontId === 'Nunito-1000' ? Math.min(0.31, design.fontSize * 0.031) : 0.085;
       placed = track(track(offset(letters, stroke).simplify(0.008)).translate([0, textTop]));
     }
     if (design.logo) {
@@ -177,18 +179,20 @@ export function buildPetClicker(
     }
     if (placed || logo) {
       const blocks = [placed, logo].filter((section): section is CrossSection => !!section);
-      let cushion = offset(union(...blocks), design.wall + 0.55);
+      let cushion = offset(union(...blocks), design.wall + (roundFont ? 0.95 : 0.55));
       if (!photo && (design.pet === 'pony' || design.pet === 'hedgehog')) {
         // The two straight-edged plaques follow the complete label envelope.
         const { min, max } = cushion.bounds();
         const width = max[0] - min[0];
         const height = max[1] - min[1];
-        const radius = Math.min(3.8, width * 0.45, height * 0.45);
+        const radius = Math.min(4.2, width * 0.45, height * 0.45);
         const core = track(wasm.CrossSection.square([width - 2 * radius, height - 2 * radius], true));
         cushion = union(cushion, offset(track(core.translate([(min[0] + max[0]) / 2, (min[1] + max[1]) / 2])), radius));
       }
-      const spine = track(track(wasm.CrossSection.square([6 + 2 * design.wall, depth + 5 + design.labelGap], true))
-        .translate([0, textTop - depth / 2 + 2 + design.labelGap / 2]));
+      // End the connector inside the last row, above any isolated descender.
+      const reach = roundFont && !logo ? Math.max(0, depth - design.fontSize * 0.4) : depth;
+      const spine = track(track(wasm.CrossSection.square([6 + 2 * design.wall, reach + 5 + design.labelGap], true))
+        .translate([0, textTop - reach / 2 + 2 + design.labelGap / 2]));
       plate = fill(close(union(shell, cushion, spine), 4.2));
       if (plate.numContour() > 1) plate = fill(close(union(shell, track(cushion.hull()), spine), 3.1));
     }
@@ -199,15 +203,13 @@ export function buildPetClicker(
     const bore = diskAtLoop(RING_BORE / 2);
     const neck = track(track(wasm.CrossSection.square([RING_BORE + 2 * WALL, loopY], true))
       .translate([0, loopY / 2]));
-    // Extrude only the tab. Duplicating the full plate here would introduce
-    // nearly coincident triangles after rounding the STL vertices to float32.
     const perimeter = union(diskAtLoop(RING_BORE / 2 + WALL), neck);
-    // The eyelet sits flush with the rim. Its 45° underside leaves room
-    // behind the hole to thread a ring and grows out from the printed wall.
-    const tab = track(extrude(perimeter, baseBottom, rimTop)
-      .trimByPlane([0, -1, 1], (rimTop - loopY - 6) / Math.SQRT2));
-    const outer = track(track(tab.add(extrude(plate, baseBottom, rimTop + 0.1)))
-      .intersect(rounded(union(plate, perimeter), baseBottom, rimTop)));
+    // Cut the 45° underside only outside the plate. Oversize the cutter
+    // so its sides cannot split the fillet into coincident float32 edges.
+    const outsidePlate = track(offset(perimeter, 1).subtract(plate));
+    const underTab = track(extrude(outsidePlate, baseBottom - 1, rimTop + 1)
+      .trimByPlane([0, 1, -1], (loopY + 6 - rimTop) / Math.SQRT2));
+    const outer = track(rounded(union(plate, perimeter), baseBottom, rimTop).subtract(underTab));
     const withLoop = track(outer.subtract(extrude(bore, baseBottom - 1, rimTop + 1)));
     const fit = 1 + design.socketFit / 100;
     const pocket = track(socket.scale([fit, fit, 1]));
@@ -226,7 +228,8 @@ export function buildPetClicker(
     let bodyStl = body;
     for (const [area, zone] of [[placed, 'raised-name'], [logo, 'logo']] as const) {
       if (!area) continue;
-      const raised = rounded(area, rimTop, rimTop + heightOf(design, zone), zone === 'logo' ? 0.25 : 0.46);
+      const factor = zone === 'logo' ? 0.25 : roundFont ? 0.4 : 0.46;
+      const raised = rounded(area, rimTop, rimTop + heightOf(design, zone), factor);
       parts.push(toPart(raised, 'base', zone, design.textColor));
       bodyStl = track(bodyStl.add(raised));
     }

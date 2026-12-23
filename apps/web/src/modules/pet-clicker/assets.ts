@@ -1,7 +1,7 @@
 import type { PhotoArt } from './model';
 
 export const bundled = [
-  'Nunito-1000', 'amatic-sc', 'anton', 'arvo', 'audiowide', 'bangers', 'bebas-neue',
+  'DoTo-Round', 'Nunito-1000', 'amatic-sc', 'anton', 'arvo', 'audiowide', 'bangers', 'bebas-neue',
   'bungee-shade', 'bungee', 'chakra-petch', 'creepster', 'dancing-script', 'kalam', 'lobster',
   'luckiest-guy', 'michroma', 'orbitron', 'oswald', 'pacifico', 'permanent-marker',
   'playfair-display', 'press-start-2p', 'rajdhani', 'righteous', 'russo-one',

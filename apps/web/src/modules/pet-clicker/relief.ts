@@ -9,6 +9,7 @@ export const zones = {
   nose: ['Mũi', 'Nose', 1.6], mouth: ['Miệng', 'Mouth', 1.4], tongue: ['Lưỡi', 'Tongue', 1.4],
   spines: ['Gai', 'Quills', 0.4], tail: ['Đuôi', 'Tail', 0.4],
   snout: ['Mõm', 'Muzzle', 1.6], patches: ['Đốm lông', 'Patches', 1.4],
+  stripes: ['Vằn tay', 'Arm stripes', 0.8],
   whiskers: ['Râu', 'Whiskers', 1.4], paws: ['Chân', 'Paws', 1.2], pads: ['Đệm chân', 'Pads', 1.6],
   photo0: ['Ảnh · 1', 'Photo · 1', 0.4], photo1: ['Ảnh · 2', 'Photo · 2', 0.8],
   photo2: ['Ảnh · 3', 'Photo · 3', 1.2], photo3: ['Ảnh · 4', 'Photo · 4', 1.6],
