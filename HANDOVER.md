@@ -167,3 +167,20 @@ Chọn mẫu bằng tên để nạp đầy đủ màu và chữ. Chọn hình c
 
 - Khi thử thêm sau 0.1.26, nắp MUN rộng 47,5 mm với bo 0,8 mm có hai cạnh STL được dùng bốn lần tại giao điểm móng và tay. Dùng phép mở hình thái bán kính 0,04 mm trên phần nổi trước khi bo, vẫn giữ khoảng lùi 0,055 mm trên cạnh thẳng. Thêm ca hồi quy trong petClicker.test.ts. Không thay đổi dưỡng MX.
 - So chính diện với video thứ hai, chỉnh vị trí mắt và tóc dê, tăng độ dày nét Nunito, cỡ chữ theo mẫu lần lượt 10 / 9 / 9,5 / 9,5 mm. Mở mẫu bằng nút tên. Kho ảnh, bộ sưu tập và ID phông giữ nguyên. Chưa xác minh bằng bản in.
+
+### Nghiệm thu Windows 0.1.27
+
+- [Bản phát hành v0.1.27](https://github.com/trancaodai1651/DoTo3D/releases/tag/v0.1.27) trỏ tới 05293d6, thay thế 0.1.26. [Quy trình GitHub](https://github.com/trancaodai1651/DoTo3D/actions/runs/51291441295) đã tạo bộ cài Windows x64, kiểm tra khởi động và công bố. Dùng cài đặt trực tiếp, không có gói ký cho Tauri updater.
+- Đã tải lại qua HTTP 200. Bộ cài SHA-256 `aa4cba187c145cff22ae234bb9aaeb2977836be35f500407598d11b9b69fcd44`. [Gói mẫu](https://github.com/trancaodai1651/DoTo3D/releases/download/v0.1.27/DoTo3D-Pet-Clicker-0.1.27.zip) SHA-256 `987721c7e13f224dceeb1668b77d7aa2481ec46c1f548f7f1992d27e964215c4`. ZIP có 32 file, giải nén rồi mở Xem-mau.html. Bốn mô hình tương tác đọc đúng dữ liệu 3MF. Trang So-sanh.html và ảnh gốc chỉ lưu cục bộ trong Downloads/DoTo3D-0.1.27.
+- Typecheck, web build, desktop build, API build đều đạt. Vitest 142 đạt và 1 bỏ qua, API 6 đạt, Rust 4 đạt. Chạy thêm 12 ca ở mặt 30 và 64 mm bo 1,4 mm, mặt 47,5 mm bo 0,8 mm. Bốn ca với tệp Windows Times New Roman Bold, Arial Bold, Tahoma Bold, Segoe UI Bold đạt. Cắt lớp Bambu 12/12 dự án và kiểm 8/8 STL kín ở mặt bàn Z = 0.
+- Đã cài trực tiếp, xác nhận ProductVersion, khởi động và kiểm tra qua WebView2. Ảnh PNG thử nhập trên 0.1.25 vẫn chọn được sau nâng cấp. Mở lại ảnh 47,5 mm, lọc timesbd trong 331 phông, chọn Times New Roman Bold, dựng tên Uyên Nhím có dấu thành công. Bản nháp đã lưu trước nâng cấp còn trong bộ sưu tập.
+- Đổi 40 → 47,5 mm và bo 1,3 → 0,8 mm ngay trong phần mềm. Đọc thông số sau khi dựng xong như bảng dưới. Riêng MUN xuất thêm ZIP từ cửa sổ Windows. STL nắp có 69.027 cạnh, đế có 24.198 cạnh, mỗi cạnh thuộc hai tam giác, Z nhỏ nhất bằng 0.
+
+| Mẫu | Kích thước mặc định (mm) | Sau thay đổi (mm) |
+| --- | --- | --- |
+| Hải Đăng | 44,5 × 65,5 × 23,4 | 52,0 × 70,0 × 23,4 |
+| Uyên Nhím | 44,5 × 67,9 × 23,2 | 52,0 × 74,0 × 23,2 |
+| MUN | 44,5 × 51,0 × 23,6 | 52,0 × 56,4 × 23,6 |
+| Hồng Vân | 44,5 × 63,3 × 23,2 | 52,0 × 68,2 × 23,2 |
+
+Đối chiếu hai góc dê và ba mẫu còn lại. Dáng tóc, nét chữ và viền đế, nhịp gai nhím, đuôi ngựa, mảng lông mèo và màu vật liệu còn phụ thuộc hình tham chiếu và góc chụp. Chưa có CAD gốc hay bản in đối chứng.
