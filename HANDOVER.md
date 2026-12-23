@@ -141,3 +141,17 @@ Chọn mẫu bằng tên để nạp đầy đủ màu và chữ. Chọn hình c
 - Kế thừa mục 8. CI main và tag 0.1.24 đạt. Đã dừng đóng gói 0.1.24 trước khi phát hành vì khi dùng cùng infill 20%, phần thành trong làm lượng dây tính theo G-code tăng 0,2–3,8% trên bốn đế thử.
 - Bản 0.1.25 xuất tùy chọn **Tiết kiệm nhựa đế 3MF** mặc định bật. `slicerLayout.ts` khai báo lightBase và `threemfExport.ts` chỉ ghi sparse_infill_density 12% trên object đế Bambu khi bật. Kiểm tra tệp 3MF tải từ giao diện với cả hai trạng thái. STL, nắp và các module khác không bị đổi thông số.
 - Đã thử riêng thanh cập nhật và chọn phông trên giao diện với phản hồi desktop mô phỏng. Ở 760 × 640 nút cập nhật nằm trong thanh công cụ, phía trên tiêu đề. Trên Windows thật mới kiểm tra lệnh Rust liệt kê thư mục và khởi động tới màn hình đăng nhập.
+
+### Kết quả bàn giao Windows 0.1.25
+
+- [Mã nguồn b612985](https://github.com/trancaodai1651/DoTo3D/commit/b61298566fa6ef10ef7d25df788306769f9a4afd) có trên main và tag v0.1.25. [CI main](https://github.com/trancaodai1651/DoTo3D/actions/runs/51282225038), [CI tag](https://github.com/trancaodai1651/DoTo3D/actions/runs/51282225261) và [đóng gói, cài, mở, gỡ Windows](https://github.com/trancaodai1651/DoTo3D/actions/runs/51282225437) đều đạt. Typecheck, build web, desktop, API đạt. 141 kiểm thử Vitest, 6 API và 3 Rust đạt, một kiểm thử bỏ qua do thiếu fixture ngoài.
+- [Bản phát hành](https://github.com/trancaodai1651/DoTo3D/releases/tag/v0.1.25) dùng [bộ cài x64](https://github.com/trancaodai1651/DoTo3D/releases/download/v0.1.25/DoTo3D-Windows-x64.exe) thủ công, không có chữ ký updater Tauri. Tải lại HTTP 200, ProductVersion 0.1.25 và SHA-256 `b7c4ba458a266561541417a6c18159aa0a5b10cb19e9a3daaa9033e81e62f456` khớp tệp đối chiếu.
+- [Gói bốn mẫu](https://github.com/trancaodai1651/DoTo3D/releases/download/v0.1.25/DoTo3D-Pet-Clicker-0.1.25.zip) tải lại HTTP 200, SHA-256 `bf7f0fa91021c37b6ed411734387039369eb2a66191647cdcb209d443730de5e`. Giải nén, mở Xem-mau.html và bấm Xoay 3D. Kiểm tra đủ bốn mô hình. Trang So-sanh.html và khung hình tham khảo chỉ lưu nội bộ.
+- 12 dự án 3MF của bản cuối cắt lớp thành công, 8 STL kín, đáy Z = 0. Bambu Studio 2.9.2.65, máy A1, đầu phun 0,4 mm, lớp 0,2 mm. Đối chiếu riêng đế tách, cùng hình ngoài và nội dung, chỉ thay lòng đế và infill. Bảng ghi tổng chiều dài dây các màu theo G-code, chưa in thực tế.
+
+| Đế | Trước khoét 20% | Khoét rộng 20% | Khoét rộng 12% | Giảm so với trước khoét 20% |
+| --- | ---: | ---: | ---: | ---: |
+| Hải Đăng | 4,542 m | 4,715 m | 4,332 m | 4,6% |
+| Uyên Nhím | 4,747 m | 4,758 m | 4,301 m | 9,4% |
+| MUN | 3,802 m | 3,911 m | 3,650 m | 4,0% |
+| Hồng Vân | 4,544 m | 4,644 m | 4,201 m | 7,5% |

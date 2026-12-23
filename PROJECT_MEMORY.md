@@ -96,3 +96,5 @@ Lưu ảnh đã tách màu và tệp phông trên máy bằng IndexedDB. Giữ 3
 ### 0.1.25 thay thế bản thử 0.1.24
 
 Cắt lớp thử cho thấy chỉ khoét rỗng quanh MX có thể tốn dây hơn do tăng số vách trong. Mở dạng project Bambu, mặc định ghi infill 12% riêng object đế Pet Clicker. Có thể tắt ở phần thiết kế. Không áp đặt infill lên nắp hoặc module khác. Kiểm chứng bằng tổng chiều dài dây các màu ở đầu G-code vì cấu hình thử không cho số gram hợp lệ. Xem HANDOVER.md mục 9.
+
+Đã công bố [Windows v0.1.25](https://github.com/trancaodai1651/DoTo3D/releases/tag/v0.1.25) từ b612985. Bộ cài thủ công và gói mẫu tải lại khớp SHA-256, không có chữ ký updater. Đế 3MF rỗng với infill 12% giảm 4,0–9,4% dây dự kiến so với đế cùng cỡ chưa khoét ở 20% trong phép thử Bambu. Lắp vật lý và giao diện khi đã đăng nhập Windows còn cần xác nhận. Xem bảng đo và giới hạn ở mục 9 HANDOVER.md.
