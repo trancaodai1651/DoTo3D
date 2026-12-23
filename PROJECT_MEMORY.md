@@ -110,3 +110,5 @@ Bản vá 0.1.27 kiểm tra thêm nắp MUN rộng 47,5 mm, bo 0,8 mm để bắ
 ## Pet Clicker 0.1.28 · Phông riêng và bốn mẫu đối chiếu
 
 Bấm tên để nạp DoTo Round. Bản nháp dùng phông cũ vẫn giữ ID cũ. Nguồn phông ở `scripts/build-pet-font.py`, TTF đã đóng gói trong `apps/web/public/clicker-assets/fonts`. Giữ khoảng hở các dấu khi thu dòng. Màu phụ `trimColor` dành cho tai MUN và vằn tay Hồng Vân. Bộ màu cũ không có khóa này vẫn dùng được. Khi in nắp AMS4 bật gộp trước khi tách. Khoét phần dưới khoen bằng mặt phẳng 45° sau khi bo, tránh cắt trùng thành ở cao độ bắt đầu bo. Luôn thử cả MUN 47,5 mm bo 0,8 mm và dê 40 mm bo 1,4 mm. Xem HANDOVER.md mục 12.
+
+Đã phát hành [0.1.28](https://github.com/trancaodai1651/DoTo3D/releases/tag/v0.1.28) từ `0056bb9` trên main. NSIS Windows x64, DMG macOS Universal và ZIP mẫu khớp SHA-256 công khai. Cài thủ công. Workflow kiểm tra cài, mở, gỡ trên Windows và gắn DMG, kiểm tra hai kiến trúc, mở trên máy chạy macOS. Mac ký ad hoc, chưa có công chứng Apple và chưa chạy riêng trên Intel. Xem HANDOVER.md mục 12 cho phép thử và giới hạn.
