@@ -135,3 +135,9 @@ Chọn mẫu bằng tên để nạp đầy đủ màu và chữ. Chọn hình c
 - Bo & nổi có tùy chọn vát liên tục từ chân mảng nổi. Kiểm tra độ dốc ở nhiều lát cắt. Chọn **Đế MX** để quan sát hốc khoét tới sàn 1,6 mm quanh khung giữ bốn cạnh. Giữ lỗ khoen Ø3,6 mm và hành trình MX 4 mm. Tùy chỉnh độ khít trước khi in thử. Chưa đo dung sai, độ bền hoặc lượng nhựa tiêu thụ trên bản in thật.
 - Kho ảnh lưu mẫu đã tách màu. Phông tự thêm và ảnh ở IndexedDB, mẫu và bộ màu ở localStorage, bản nháp ở sessionStorage. Đổi mẫu rồi tải lại vẫn chọn được ảnh, tệp phông và bộ màu. Đã thử 29 phông kèm theo với chữ H, kiểm tra tên Việt với Nunito và Anton. Phông Windows được lấy từ danh sách tệp thực qua lệnh Rust. Chưa xác nhận danh sách qua giao diện Windows sau đăng nhập.
 - Kiểm tra typecheck và build web, web desktop, API đạt. 141 kiểm thử Vitest đạt, một bỏ qua do thiếu dữ liệu ngoài, 6 kiểm thử API và 3 kiểm thử Rust đạt. Bốn mẫu xuất được 12 dự án 3MF gộp hoặc tách, Bambu Studio 2.9.2.65 cắt lớp thành công ở 0,2 mm. 8 STL có đáy Z = 0 và mỗi cạnh thuộc đúng hai tam giác. Chọn in nắp ngửa với hỗ trợ bên dưới.
+
+## 9. Phát hành Pet Clicker 0.1.25
+
+- Kế thừa mục 8. CI main và tag 0.1.24 đạt. Đã dừng đóng gói 0.1.24 trước khi phát hành vì khi dùng cùng infill 20%, phần thành trong làm lượng dây tính theo G-code tăng 0,2–3,8% trên bốn đế thử.
+- Bản 0.1.25 xuất tùy chọn **Tiết kiệm nhựa đế 3MF** mặc định bật. `slicerLayout.ts` khai báo lightBase và `threemfExport.ts` chỉ ghi sparse_infill_density 12% trên object đế Bambu khi bật. Kiểm tra tệp 3MF tải từ giao diện với cả hai trạng thái. STL, nắp và các module khác không bị đổi thông số.
+- Đã thử riêng thanh cập nhật và chọn phông trên giao diện với phản hồi desktop mô phỏng. Ở 760 × 640 nút cập nhật nằm trong thanh công cụ, phía trên tiêu đề. Trên Windows thật mới kiểm tra lệnh Rust liệt kê thư mục và khởi động tới màn hình đăng nhập.

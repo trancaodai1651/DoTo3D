@@ -96,6 +96,7 @@ export default function PetClickerPage() {
   const [webglError, setWebglError] = useState(false);
   const [saveStatus, setSaveStatus] = useState<'saved' | 'error'>();
   const [saving, setSaving] = useState(false);
+  const [lightBase, setLightBase] = useState(true);
   const host = useRef<HTMLDivElement>(null);
   const viewer = useRef<Viewer | null>(null);
   const lastFrame = useRef<string | undefined>(undefined);
@@ -221,7 +222,7 @@ export default function PetClickerPage() {
       }
       const { parts, faceUp } = current.model;
       const slice = (group?: 'base' | 'top') => buildThreeMF(group ? parts.filter((p) => p.group === group) : parts,
-        { target: 'bambu', topOrientation: faceUp ? 'face-up' : 'face-down', supports: faceUp && group !== 'base' ? 'on' : 'off' });
+        { target: 'bambu', lightBase, topOrientation: faceUp ? 'face-up' : 'face-down', supports: faceUp && group !== 'base' ? 'on' : 'off' });
       const data = format === '3mf' ? slice()
         : format === 'split' ? zipSync({ '01-mx-body.3mf': slice('base'), '02-mx-cap.3mf': slice('top') })
         : zipSync({
@@ -337,6 +338,11 @@ export default function PetClickerPage() {
                 onChange={(event) => update({ socketFit: event.target.valueAsNumber })} />
             </label>
             <small>{t.fitHint}</small>
+            <label className="pet-clicker-four"><input type="checkbox" checked={lightBase}
+              onChange={(event) => setLightBase(event.target.checked)} />
+              {vi ? 'Tiết kiệm nhựa đế 3MF · infill 12%' : 'Save filament · 12% base infill (3MF)'}</label>
+            <small>{vi ? 'Chỉ áp dụng cho đế khi mở dưới dạng dự án Bambu Studio. Tắt để dùng cấu hình máy.'
+              : 'Base only in Bambu Studio projects. Turn off to use the printer profile.'}</small>
           </div>
           </div>
         </aside>

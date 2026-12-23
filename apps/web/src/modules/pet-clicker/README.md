@@ -13,7 +13,7 @@ Mở **Clicker Móc Khóa Thú** trên Dashboard hoặc vào `/#/pet-clicker`. B
 
 Nút tên nạp lại cả mẫu, gồm kích thước mặt 40 mm và độ khít mặc định. Chọn bằng hình con vật để giữ tên, kích thước và màu đế hiện tại. Có thêm thỏ và gấu. Bản nháp lưu trong phiên làm việc. Chọn **Bộ sưu tập** để lưu thiết kế lâu dài.
 
-## Điều khiển mới trong 0.1.24
+## Điều khiển trong 0.1.25
 
 - **Rộng mặt thú** hoặc **Cạnh dài ảnh** điều chỉnh riêng hình từ 30 đến 64 mm. Ảnh giữ tỉ lệ. Khung đỡ MX có thể nhô ra nếu ảnh hẹp. Chỉnh **Viền ngoài đế** từ 1,6 đến 8 mm và **Kéo dài phần nối tên** từ 0 đến 15 mm để thay đổi kích thước sản phẩm. Kích thước tổng thể hiển thị dưới khung xem. Chữ và nắp giữ nguyên cỡ khi đổi viền hoặc phần nối.
 - Có sẵn hai ô tên. Bấm **+ Thêm hàng chữ** để thêm đến sáu hàng, tối đa 32 ký tự mỗi hàng. Dòng trống không in. Bỏ trống hết khi chỉ cần thú hoặc logo. Cỡ 4–14 mm đo theo chiều cao chữ H in hoa. Dấu tiếng Việt có thể cao hơn. Đế nới theo dòng dài. Nếu chữ rộng hơn 150 mm hoặc khối chữ cao hơn 125 mm, giảm cỡ hoặc chia lại dòng.
@@ -31,6 +31,8 @@ Nút tên nạp lại cả mẫu, gồm kích thước mặt 40 mm và độ kh�
 - **Bộ sưu tập** lưu tên và toàn bộ thiết kế trên thiết bị. Chọn **Lưu mới** để tạo bản riêng, bấm mẫu để mở, sửa thiết kế hoặc đổi tên rồi **Cập nhật**. **Xóa** cần xác nhận. Mẫu cài sẵn luôn còn. Trình duyệt và ứng dụng desktop lưu riêng. Xóa dữ liệu trang sẽ mất mẫu. Xuất file in để lưu bên ngoài.
 
 ## In và lắp
+
+**Tiết kiệm nhựa đế 3MF** bật sẵn. Mở 3MF dưới dạng dự án trong Bambu Studio để áp dụng infill 12% riêng cho đế. Tắt tùy chọn để dùng cấu hình của máy. Nắp và vách giữ switch giữ nguyên hình học. STL chỉ chứa lưới, cần chọn infill trong slicer. Lòng rỗng tạo thêm thành trong nên có thể dùng nhiều nhựa hơn nếu giữ nguyên mật độ infill. Xem lượng dây dự kiến sau khi cắt lớp, kiểm tra cầu và in thử trước khi làm hàng loạt.
 
 1. Mở **3MF đa màu** dưới dạng dự án Bambu Studio để giữ các khối vật liệu. Đế đặt lưng xuống bàn in, chữ mặc định nổi 1,2 mm. Nắp nổi đặt ngửa, bật hỗ trợ dưới nắp. Xem lại phần đỡ gần chân MX. Khi tắt độ nổi hoặc đưa mọi vùng về 0, nắp úp, giữ lớp màu dày 0,8 mm. Chọn đúng máy, đầu phun, nhựa và ánh xạ từng cuộn. File gộp có thể cần đến 7 màu.
 2. Nếu chỉ có 4 khe, bật gộp màu nắp rồi chọn **Tách 3MF**. Giải nén và in lần lượt `01-mx-body.3mf` (tối đa hai màu) và `02-mx-cap.3mf` (tối đa bốn màu khi đã bật gộp). Màu lưỡi dùng chung với màu mũi hoặc bờm của MUN. Ảnh nhập đã giới hạn bốn màu.

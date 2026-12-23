@@ -147,6 +147,8 @@ export function buildThreeMF(rawParts: ClickerPart[], options: SlicerExportOptio
         `<metadata key="name" value="${g.label}"/>` +
         `<metadata key="extruder" value="1"/>` +
         `<metadata key="enable_support" value="${layout.supportEnabled ? '1' : '0'}"/>` +
+        (options.lightBase && options.target === 'bambu' && g.id === 'base'
+          ? '<metadata key="sparse_infill_density" value="12%"/>' : '') +
         partsCfg +
         `</object>`
       );

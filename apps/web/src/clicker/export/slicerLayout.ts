@@ -4,6 +4,8 @@ import { groupBBox } from './meshUtils';
 export type SlicerTarget = 'bambu' | 'flashforge';
 export interface SlicerExportOptions {
   target: SlicerTarget;
+  /** Set only on the base object, leaving the cap and other projects alone. */
+  lightBase?: boolean;
   topOrientation: 'auto' | 'face-up' | 'face-down';
   supports: 'auto' | 'on' | 'off';
 }

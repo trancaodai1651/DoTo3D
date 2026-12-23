@@ -242,19 +242,22 @@ describe('Pet clicker print geometry', () => {
     }
 
     const files = unzipSync(buildThreeMF(model.parts, {
-      target: 'bambu', topOrientation: model.faceUp ? 'face-up' : 'face-down', supports: model.faceUp ? 'on' : 'off',
+      target: 'bambu', lightBase: true, topOrientation: model.faceUp ? 'face-up' : 'face-down', supports: model.faceUp ? 'on' : 'off',
     }));
     const xml = strFromU8(files['3D/3dmodel.model']);
     expect(xml.match(/<item\s/g)).toHaveLength(2);
+    const settings = strFromU8(files['Metadata/model_settings.config']);
+    expect(settings.match(/key="sparse_infill_density" value="12%"/g)).toHaveLength(1);
     expect(xml).toContain('unit="millimeter"');
     expect(strFromU8(files['Metadata/model_settings.config'])).toContain('raised-name');
     expect(xml).not.toMatch(/NaN|Infinity|z="-/);
 
     for (const group of ['base', 'top'] as const) {
       const separate = unzipSync(buildThreeMF(model.parts.filter((p) => p.group === group), {
-        target: 'bambu', topOrientation: model.faceUp ? 'face-up' : 'face-down', supports: model.faceUp ? 'on' : 'off',
+        target: 'bambu', lightBase: true, topOrientation: model.faceUp ? 'face-up' : 'face-down', supports: model.faceUp ? 'on' : 'off',
       }));
       const single = strFromU8(separate['3D/3dmodel.model']);
+      expect(strFromU8(separate['Metadata/model_settings.config']).includes('sparse_infill_density')).toBe(group === 'base');
       expect(single.match(/<item\s/g)).toHaveLength(1);
       expect(single).not.toMatch(/NaN|Infinity|z="-/);
       const config = JSON.parse(strFromU8(separate['Metadata/project_settings.config']));

@@ -92,3 +92,7 @@
 Giữ hình thú độc lập khi sửa tên. Đo chữ theo H, hai ô ban đầu và thêm tới sáu dòng, chuyển thirdLine sang extraLines khi mở mẫu cũ. Giữ riêng độ rộng hình, độ dày viền và phần nối tên. Hốc bên dưới mặt thú rỗng đến đáy 1,6 mm ngoài bốn vách dưỡng switch. Tùy chọn vát từ chân dùng cùng mesh trên preview và khi xuất. Có góc xem riêng đế và nắp. Xem HANDOVER.md mục 8 và README module.
 
 Lưu ảnh đã tách màu và tệp phông trên máy bằng IndexedDB. Giữ 32 cặp màu, bộ màu người dùng và bộ sưu tập thiết kế độc lập. Phông Windows dùng ID trong danh sách được Rust liệt kê. Nút cập nhật nằm trong thanh công cụ, tránh thanh ngang phủ nội dung. Kiểm tra cả màn hình nhỏ, phông, hình học, cắt lớp, Git và Windows khi phát hành.
+
+### 0.1.25 thay thế bản thử 0.1.24
+
+Cắt lớp thử cho thấy chỉ khoét rỗng quanh MX có thể tốn dây hơn do tăng số vách trong. Mở dạng project Bambu, mặc định ghi infill 12% riêng object đế Pet Clicker. Có thể tắt ở phần thiết kế. Không áp đặt infill lên nắp hoặc module khác. Kiểm chứng bằng tổng chiều dài dây các màu ở đầu G-code vì cấu hình thử không cho số gram hợp lệ. Xem HANDOVER.md mục 9.
