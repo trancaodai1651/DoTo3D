@@ -2,8 +2,18 @@ import { FontLoader } from 'three/addons/loaders/FontLoader.js';
 import { TTFLoader } from 'three/addons/loaders/TTFLoader.js';
 import type { Ring } from '../../clicker/types';
 
-export async function loadNameFont() {
-  const response = await fetch(`${import.meta.env.BASE_URL}clicker-assets/fonts/Nunito-1000.ttf`);
+import { getDesktopInvoke } from '../../lib/downloadFile';
+import { readFont, bundled } from './assets';
+
+export async function loadNameFont(id = 'Nunito-1000') {
+  if (id.startsWith('font:')) return parseNameFont(await readFont(id));
+  if (id.startsWith('system:')) {
+    const invoke = getDesktopInvoke();
+    if (!invoke) throw new Error('font');
+    return parseNameFont(await invoke<ArrayBuffer>('read_installed_font', { id: id.slice(7) }));
+  }
+  if (!bundled.includes(id)) throw new Error('font');
+  const response = await fetch(`${import.meta.env.BASE_URL}clicker-assets/fonts/${id}.ttf`);
   if (!response.ok) throw new Error('Nunito font is unavailable.');
   return parseNameFont(await response.arrayBuffer());
 }
@@ -12,7 +22,7 @@ export function parseNameFont(bytes: ArrayBuffer) {
   return new FontLoader().parse(new TTFLoader().parse(bytes));
 }
 
-export function buildLettering(font: Awaited<ReturnType<typeof loadNameFont>>, names: string[], width: number) {
+export function buildLettering(font: Awaited<ReturnType<typeof loadNameFont>>, names: string[], fontSize: number) {
   const lines = names.map((name) => name.trim().normalize('NFC')).filter(Boolean);
   const measured = lines.map((line) => {
     if (Array.from(line).some((character) => !font.data.glyphs[character])) {
@@ -32,15 +42,15 @@ export function buildLettering(font: Awaited<ReturnType<typeof loadNameFont>>, n
     return { rings, center: (left + right) / 2, span: right - left, top, height: top - Math.min(...ys) };
   });
 
-  // Use the same type size for both lines where possible. A short first name
-  // stays visibly narrower than the surname. Accents count towards line spacing.
-  const maxSpan = Math.max(1, ...measured.map((line) => line.span));
-  const lineWidth = width * (lines.length === 1 || lines.every((line) => line.length >= 4) ? 0.85 : 0.936);
-  const size = Math.min(width * 0.00255, lineWidth / maxSpan);
+  if (!measured.length) return { lettering: [], labelHeight: 0 };
+  // Cap height in mm is independent of the pet, plate and other lines.
+  const ref = font.data.glyphs.H ? 'H' : lines[0];
+  const ys = font.generateShapes(ref, 100).flatMap((shape) => shape.getPoints(8).map((p) => p.y));
+  const scale = fontSize / (Math.max(...ys) - Math.min(...ys));
+  if (!Number.isFinite(scale) || scale <= 0) throw new Error('unsupported-character');
   let depth = 0;
   const lettering: Ring[] = measured.flatMap(({ rings, center, span, top, height }, index) => {
-    const scale = Math.min(size * 1.1, lineWidth / span, width * 0.00255);
-    if (height * scale < 3.2) throw new Error('name-too-long');
+    if (span * scale > 150 || depth + height * scale > 125) throw new Error('name-too-long');
     if (index) depth += 0.65;
     const start = depth;
     depth += height * scale;

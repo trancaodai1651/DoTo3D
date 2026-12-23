@@ -107,7 +107,7 @@ export function createViewer(container: HTMLElement, framing: 'cad' | 'portrait'
   scene.background = new THREE.Color(currentTheme === 'dark' ? 0x15171c : 0xf3f4f6);
 
   const camera = new THREE.PerspectiveCamera(
-    framing === 'portrait' ? 24 : 45,
+    framing === 'portrait' ? 8 : 45,
     container.clientWidth / container.clientHeight,
     0.1,
     5000,
@@ -318,7 +318,7 @@ export function createViewer(container: HTMLElement, framing: 'cad' | 'portrait'
     const nearCorner = projectedHalf(direction);
     if (framing === 'portrait' && !preserveCamera && viewMode === 'assembled') {
       // Perspective makes the near end of the name plate occupy more space.
-      target.addScaledVector(up, -0.11 * projectedHalf(up));
+      target.addScaledVector(up, -0.035 * projectedHalf(up));
     }
     const aspectRatio = Math.max(size.x, size.y) / Math.max(1, Math.min(size.x, size.y));
     const depthAllowance = aspectRatio > 2.5 ? 0.75 : 0.35;
@@ -328,7 +328,7 @@ export function createViewer(container: HTMLElement, framing: 'cad' | 'portrait'
     const distance = preserveCamera ? Math.max(previousDistance, fittedDistance) : fittedDistance;
     controls.target.copy(target);
     camera.position.copy(target).add(direction.multiplyScalar(distance));
-    camera.near = Math.max(0.05, distance / 1000);
+    camera.near = framing === 'portrait' ? Math.max(0.1, distance / 80) : Math.max(0.05, distance / 1000);
     camera.far = Math.max(5000, distance * 20);
     camera.updateProjectionMatrix();
     controls.update();
@@ -415,7 +415,7 @@ export function createViewer(container: HTMLElement, framing: 'cad' | 'portrait'
         metalness: referenceRendering ? 0.1 : 0.0,
         roughness: framing === 'portrait' ? 0.56 : referenceRendering ? 0.4 : 0.5,
         envMapIntensity: referenceRendering ? 1 : 0.15,
-        side: THREE.DoubleSide, // so the interior shows in section view
+        side: framing === 'portrait' ? THREE.FrontSide : THREE.DoubleSide, // CAD section view exposes interiors
       });
       materials.push(mat);
       const mesh = new THREE.Mesh(partToGeometry(p, fastNormals), mat);

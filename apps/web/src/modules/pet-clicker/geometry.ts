@@ -107,7 +107,7 @@ export function buildPetClicker(
     const inlays = regions.filter(({ color }) => color !== baseColor);
     const coat = inlays.length ? track(face.subtract(union(...inlays.map(({ area }) => area)))) : face;
     const rounded = (section: CrossSection, low: number, high: number, factor = 1) =>
-      roundedTop(wasm, context, section, low, high, factor * design.rounding);
+      roundedTop(wasm, context, section, low, high, factor * design.rounding, design.tapered && factor < 1);
 
     const capBottom = stem.boundingBox().max[2] - 0.2;
     const capTop = capBottom + CAP_HEIGHT;
@@ -151,8 +151,8 @@ export function buildPetClicker(
     const baseBottom = socket.boundingBox().min[2] - FLOOR;
     const rimTop = capTop - 2;
     const well = offset(face, WELL_CLEARANCE);
-    const shell = offset(well, WALL);
-    const textTop = face.bounds().min[1] - 1.85;
+    const shell = offset(well, design.wall);
+    const textTop = face.bounds().min[1] - 1.85 - design.labelGap;
     let placed: CrossSection | undefined;
     let logo: CrossSection | undefined;
     let plate = shell;
@@ -170,15 +170,15 @@ export function buildPetClicker(
     }
     if (placed || logo) {
       const blocks = [placed, logo].filter((section): section is CrossSection => !!section);
-      const cushion = offset(union(...blocks), 2.45);
-      const spine = track(track(wasm.CrossSection.square([6, depth + 5], true))
-        .translate([0, textTop - depth / 2 + 2]));
+      const cushion = offset(union(...blocks), design.wall + 0.55);
+      const spine = track(track(wasm.CrossSection.square([6 + 2 * design.wall, depth + 5 + design.labelGap], true))
+        .translate([0, textTop - depth / 2 + 2 + design.labelGap / 2]));
       plate = fill(close(union(shell, cushion, spine), 4.2));
       if (plate.numContour() > 1) plate = fill(close(union(shell, track(cushion.hull()), spine), 3.1));
     }
 
-    const band = track(wasm.CrossSection.square([RING_BORE + 2 * WALL, 120], true));
-    const loopY = track(well.intersect(band)).bounds().max[1] + RING_BORE / 2 + WALL;
+    const band = track(wasm.CrossSection.square([RING_BORE + 2 * WALL, 160], true));
+    const loopY = track(well.intersect(band)).bounds().max[1] + RING_BORE / 2 + Math.max(WALL, design.wall);
     const diskAtLoop = (radius: number) => track(track(wasm.CrossSection.circle(radius, 64)).translate([0, loopY]));
     const bore = diskAtLoop(RING_BORE / 2);
     const neck = track(track(wasm.CrossSection.square([RING_BORE + 2 * WALL, loopY], true))
@@ -193,9 +193,18 @@ export function buildPetClicker(
     const outer = track(track(tab.add(extrude(plate, baseBottom, rimTop + 0.1)))
       .intersect(rounded(union(plate, perimeter), baseBottom, rimTop)));
     const withLoop = track(outer.subtract(extrude(bore, baseBottom - 1, rimTop + 1)));
-    const hollow = track(withLoop.subtract(extrude(well, 0, rimTop + 1)));
     const fit = 1 + design.socketFit / 100;
     const pocket = track(socket.scale([fit, fit, 1]));
+    // Clear the well down to the floor around a four-sided MX sleeve.
+    // Preserve the actual socket cut (including latch recesses) at every fit.
+    const { min, max } = pocket.boundingBox();
+    const sleeve = track(wasm.CrossSection.square([
+      max[0] - min[0] + 3.2, max[1] - min[1] + 3.2,
+    ], true));
+    const floorZ = baseBottom + FLOOR;
+    const cavity = track(extrude(well, floorZ, rimTop + 1)
+      .subtract(extrude(sleeve, floorZ - 1, 0)));
+    const hollow = track(withLoop.subtract(cavity));
     const body = track(hollow.subtract(pocket));
     const parts = [toPart(body, 'base', 'mx-body', design.bodyColor)];
     let bodyStl = body;

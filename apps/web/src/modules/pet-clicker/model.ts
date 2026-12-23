@@ -18,13 +18,19 @@ export const PETS = {
 export type Pet = keyof typeof PETS;
 
 export interface PhotoArt {
+  libraryId?: string;
   name: string;
   regions: { rings: Ring[]; color: string }[];
   outline: Ring[];
 }
 
 export interface PetDesign {
-  thirdLine: string;
+  extraLines: string[];
+  fontId: string;
+  fontSize: number;
+  wall: number;
+  labelGap: number;
+  tapered: boolean;
   photo?: PhotoArt;
   logo?: PhotoArt;
   logoSize: number;
@@ -61,12 +67,19 @@ export const SAMPLES = [
 
 export const PAIRS = [
   [wine, ivory], [butter, wine], [pink, butter], [pink, ivory],
+  ['#063e55', '#8bf6dc'], ['#26796e', ivory], ['#bfe7cd', '#253e36'], ['#73d6e1', '#163352'],
+  ['#4258b7', '#e4f3ff'], ['#9abffc', '#222662'], ['#213451', butter], ['#04aadc', ivory],
+  ['#572774', '#f9ccec'], ['#e8669e', ivory], ['#f9d6e3', '#873661'], ['#cf325b', '#ffdc9c'],
+  ['#f27532', ivory], ['#fcb38c', '#5c2b20'], ['#af5436', '#ffe5af'], ['#804a32', ivory],
+  ['#523837', '#f7c392'], ['#ebebec', '#223148'], ['#353940', '#cbea49'], ['#15171a', ivory],
+  ['#9ebf45', '#163b34'], ['#d2e996', '#413665'], ['#436448', '#ffe1a6'], ['#c584e4', '#47246e'],
   ['#b8a1e3', ivory], ['#8a1e3d', butter], [ivory, wine], [butter, '#593421'],
 ];
 
 export function sampleDesign(sample: typeof SAMPLES[number]): PetDesign {
   return {
-    ...sample, thirdLine: '', rounding: 1, relief: true, heights: {}, logoSize: 15, logoRegion: -1,
+    ...sample, extraLines: [], fontId: 'Nunito-1000', fontSize: 8,
+    wall: 1.9, labelGap: 0, tapered: true, rounding: 1, relief: true, heights: {}, logoSize: 15, logoRegion: -1,
     photo: undefined, logo: undefined, faceWidth: 40, socketFit: 0, ...petColors(sample.pet), inkColor: '#38282a',
     tongueColor: '#e53746', fourColors: false,
   };
@@ -85,7 +98,7 @@ function art(value?: PhotoArt) {
       r && /^#[a-f\d]{6}$/i.test(r.color) && rings(r.rings))) return value;
 }
 
-export function restoreDesign(saved: Partial<PetDesign> | null): PetDesign {
+export function restoreDesign(saved: (Partial<PetDesign> & { thirdLine?: string }) | null): PetDesign {
   try {
     if (!saved) return DEFAULT_DESIGN;
     const inRange = (value: number | undefined, min: number, max: number, fallback: number) =>
@@ -93,7 +106,14 @@ export function restoreDesign(saved: Partial<PetDesign> | null): PetDesign {
     const color = (value: string | undefined, fallback: string) =>
       typeof value === 'string' && /^#[a-f\d]{6}$/i.test(value) ? value : fallback;
     return {
-      thirdLine: typeof saved.thirdLine === 'string' ? saved.thirdLine.slice(0, 18) : '',
+      extraLines: Array.isArray(saved.extraLines)
+        ? saved.extraLines.slice(0, 4).map((v) => typeof v === 'string' ? v.slice(0, 32) : '')
+        : typeof saved.thirdLine === 'string' && saved.thirdLine ? [saved.thirdLine.slice(0, 32)] : [],
+      fontId: typeof saved.fontId === 'string' && saved.fontId ? saved.fontId : DEFAULT_DESIGN.fontId,
+      fontSize: inRange(saved.fontSize, 4, 14, 8),
+      wall: inRange(saved.wall, 1.6, 8, 1.9),
+      labelGap: inRange(saved.labelGap, 0, 15, 0),
+      tapered: saved.tapered !== false,
       rounding: inRange(saved.rounding, 0, 1.4, 1),
       logoRegion: Math.floor(inRange(saved.logoRegion, -1, 3, -1)),
       logoSize: inRange(saved.logoSize, 8, 28, 15),
@@ -102,9 +122,9 @@ export function restoreDesign(saved: Partial<PetDesign> | null): PetDesign {
         Number.isFinite(h) && h >= 0 && h <= 3)),
       photo: art(saved.photo), logo: art(saved.logo),
       pet: saved.pet && Object.hasOwn(PETS, saved.pet) ? saved.pet : DEFAULT_DESIGN.pet,
-      name: typeof saved.name === 'string' ? saved.name.slice(0, 18) : DEFAULT_DESIGN.name,
-      secondLine: typeof saved.secondLine === 'string' ? saved.secondLine.slice(0, 18) : DEFAULT_DESIGN.secondLine,
-      faceWidth: inRange(saved.faceWidth, 30, 48, DEFAULT_DESIGN.faceWidth),
+      name: typeof saved.name === 'string' ? saved.name.slice(0, 32) : DEFAULT_DESIGN.name,
+      secondLine: typeof saved.secondLine === 'string' ? saved.secondLine.slice(0, 32) : DEFAULT_DESIGN.secondLine,
+      faceWidth: inRange(saved.faceWidth, 30, 64, DEFAULT_DESIGN.faceWidth),
       socketFit: inRange(saved.socketFit, -2, 3, DEFAULT_DESIGN.socketFit),
       bodyColor: color(saved.bodyColor, DEFAULT_DESIGN.bodyColor),
       textColor: color(saved.textColor, DEFAULT_DESIGN.textColor),

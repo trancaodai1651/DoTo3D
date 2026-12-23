@@ -17,6 +17,7 @@ import { petArtwork, pigments } from './artwork';
 import { CAP_TRAVEL_MM } from './model';
 import { zones, type Zone } from './relief';
 import { Library, ReliefControls, ImportButton, type Panel } from './StudioControls';
+import { FontControls, Measure, Palettes } from './DesignControls';
 import './pet-clicker.css';
 
 const PetIcon = memo(function PetIcon({ pet }: { pet: Pet }) {
@@ -48,7 +49,7 @@ const copy = {
     working: 'Đang dựng mô hình…', ready: 'Sẵn sàng xuất', exported: 'Đã lưu file.',
     meshError: 'Dựng mô hình thất bại. Thử nạp lại hoặc đổi thiết lập.',
     glyphError: 'Tên có ký tự ngoài phông chữ. Hãy dùng chữ, số hoặc dấu có trong phông.',
-    longError: 'Dòng tên quá dài ở kích thước này. Hãy chia thành 2–3 dòng hoặc tăng bề rộng.',
+    longError: 'Dòng tên quá dài ở kích thước này. Hãy chia dòng hoặc giảm cỡ chữ.',
     previewError: 'Không mở được WebGL. Bạn vẫn có thể xuất file khi mô hình sẵn sàng.',
     exportError: 'Lưu file thất bại. Vui lòng thử lại.',
     retry: 'Nạp lại mô hình', reset: 'Đặt lại',
@@ -67,7 +68,7 @@ const copy = {
     working: 'Building model…', ready: 'Ready to export', exported: 'File saved.',
     meshError: 'Could not build the model. Reload it or change the settings.',
     glyphError: 'The name contains a character outside the font. Use supported lettering, numbers or punctuation.',
-    longError: 'The name is too long for this size. Use two or three lines or increase the width.',
+    longError: 'The name is too long for this size. Add a line or reduce the type size.',
     previewError: 'WebGL is unavailable. You can export once the model is ready.',
     exportError: 'Could not save the file. Please try again.',
     retry: 'Reload model', reset: 'Reset',
@@ -89,7 +90,9 @@ export default function PetClickerPage() {
   const [selected, setSelected] = useState<Zone>('head');
   const [build, setBuild] = useState<BuildState>();
   const [attempt, setAttempt] = useState(0);
-  const [exploded, setExploded] = useState(false);
+  const [view, setView] = useState<'assembled' | 'exploded' | 'base' | 'top'>('assembled');
+  const exploded = view === 'exploded';
+  const isolated = view === 'base' || view === 'top' ? view : null;
   const [webglError, setWebglError] = useState(false);
   const [saveStatus, setSaveStatus] = useState<'saved' | 'error'>();
   const [saving, setSaving] = useState(false);
@@ -97,7 +100,7 @@ export default function PetClickerPage() {
   const viewer = useRef<Viewer | null>(null);
   const lastFrame = useRef<string | undefined>(undefined);
   const worker = useRef<Worker | null>(null);
-  const font = useRef<ReturnType<typeof loadNameFont> | null>(null);
+  const font = useRef<{ id: string; value: Awaited<ReturnType<typeof loadNameFont>> } | null>(null);
   const sequence = useRef(0);
   const switchRequested = useRef(false);
 
@@ -129,20 +132,21 @@ export default function PetClickerPage() {
   useEffect(() => {
     const instance = viewer.current;
     if (!instance || !model) return;
+    const visibleParts = isolated ? model.parts.filter((p) => p.group === isolated) : model.parts;
     instance.onPartPick((i, _x, _y, _shift, region) => {
       if (i === null) return;
-      const name = model.parts[i]?.name ?? '';
+      const name = visibleParts[i]?.name ?? '';
       const zone = region ?? (name === 'raised-name' ? name : name.replace(/^(raised|inlay)-/, '').split('-')[0]);
       if (Object.hasOwn(zones, zone)) {
         setPanel('relief');
         setSelected(zone as Zone);
       }
     });
-    const frame = model.dimensions.slice(0, 2).map((dim) => dim.toFixed(1)).join('/');
-    instance.setParts(model.parts, frame === lastFrame.current);
+    const frame = (isolated ?? 'both') + model.dimensions.slice(0, 2).map((dim) => dim.toFixed(1)).join('/');
+    instance.setParts(visibleParts, frame === lastFrame.current);
     instance.setSwitchPlacements([{ x: 0, y: 0, rotation: 0, topZ: 30 }]);
     lastFrame.current = frame;
-  }, [model]);
+  }, [model, isolated]);
   useEffect(() => {
     const instance = new Worker(new URL('./geometry.worker.ts', import.meta.url), { type: 'module' });
     worker.current = instance;
@@ -180,10 +184,13 @@ export default function PetClickerPage() {
     instance.addEventListener('error', handleError);
     const timer = setTimeout(async () => {
       try {
-        font.current ??= loadNameFont().catch((reason) => { font.current = null; throw reason; });
-        const typeface = await font.current;
+        const names = [design.name, design.secondLine, ...design.extraLines];
+        const fontKey = names.some((v) => v.trim()) ? design.fontId : 'Nunito-1000';
+        const typeface = font.current?.id === fontKey ? font.current.value
+          : await loadNameFont(fontKey).catch(() => { throw new Error('font'); });
         if (!active) return;
-        const letters = buildLettering(typeface, [design.name, design.secondLine, design.thirdLine], design.faceWidth);
+        font.current = { id: fontKey, value: typeface };
+        const letters = buildLettering(typeface, names, design.fontSize);
         instance.postMessage({ id, design, ...letters, assetRoot } satisfies WorkerRequest);
       } catch (reason) {
         if (active) setBuild({ design, error: reason instanceof Error ? reason.message : 'geometry' });
@@ -201,9 +208,9 @@ export default function PetClickerPage() {
     if (!current || !('model' in current) || saving) return;
     setSaving(true);
     setSaveStatus(undefined);
-    const label = [design.name, design.secondLine, design.thirdLine].join('-').normalize('NFC')
+    const label = [design.name, design.secondLine, ...design.extraLines].join('-').normalize('NFC').slice(0, 80)
       .replace(/[^\p{L}\d]+/gu, '-').replace(/^-|-$/g, '');
-    const fileName = ['doto3d', design.photo ? 'photo' : design.pet, label, format === 'split' ? '3mf' : 'clicker']
+    const fileName = ['doto3d', design.photo ? 'photo' : design.pet, label, format === 'png' && isolated, format === 'split' ? '3mf' : 'clicker']
       .filter(Boolean).join('-') + (['zip', 'split'].includes(format) ? '.zip' : '.' + format);
     try {
       if (format === 'png') {
@@ -233,6 +240,7 @@ export default function PetClickerPage() {
   };
 
   const message = error === 'unsupported-character' ? t.glyphError
+    : error === 'font' ? (vi ? 'Không đọc được phông. Chọn phông khác hoặc thêm lại tệp.' : 'Cannot load this font. Pick another or add the file again.')
     : error === 'name-too-long' ? t.longError
       : error ? t.meshError : saveStatus === 'saved' ? t.exported
         : saveStatus === 'error' ? t.exportError : current ? t.ready : t.working;
@@ -270,15 +278,33 @@ export default function PetClickerPage() {
               })}
             </div>
             <ImportButton vi={vi} design={design} update={update} kind="photo" />
+            <Measure title={design.photo ? (vi ? 'Cạnh dài ảnh' : 'Image long side') : t.width}
+              value={design.faceWidth} min={30} max={64} step={0.5} change={(faceWidth) => update({ faceWidth })} />
           </fieldset>
           <fieldset>
-            <legend>{t.name} · 1–3 {vi ? 'dòng' : 'lines'}</legend>
-            <input aria-label={t.line1} placeholder={t.line1} value={design.name} maxLength={18}
+            <legend>{vi ? 'Kích thước sản phẩm' : 'Product size'}</legend>
+            <Measure title={vi ? 'Viền ngoài đế' : 'Outer margin'} value={design.wall}
+              min={1.6} max={8} step={0.1} change={(wall) => update({ wall })} />
+            <Measure title={vi ? 'Kéo dài phần nối tên' : 'Extend name plate'} value={design.labelGap}
+              min={0} max={15} step={0.5} change={(labelGap) => update({ labelGap })} />
+            <small>{vi ? 'Giữ nguyên cỡ chữ, hình thú và hốc MX.' : 'Preserves text, artwork and MX dimensions.'}</small>
+          </fieldset>
+          <fieldset>
+            <legend>{t.name}</legend>
+            <input aria-label={t.line1} placeholder={t.line1} value={design.name} maxLength={32}
               onChange={(event) => update({ name: event.target.value })} />
-            <input aria-label={t.line2} placeholder={t.line2} value={design.secondLine} maxLength={18}
+            <input aria-label={t.line2} placeholder={t.line2} value={design.secondLine} maxLength={32}
               onChange={(event) => update({ secondLine: event.target.value })} />
-            <input aria-label={vi ? 'Dòng 3' : 'Line 3'} placeholder={vi ? 'Dòng 3 (tùy chọn)' : 'Line 3 (optional)'}
-              value={design.thirdLine} maxLength={18} onChange={(event) => update({ thirdLine: event.target.value })} />
+            {design.extraLines.map((line, i) => <div className="pet-actions" key={i}>
+              <input aria-label={(vi ? 'Dòng ' : 'Line ') + (i + 3)} placeholder={(vi ? 'Dòng ' : 'Line ') + (i + 3)}
+                value={line} maxLength={32} onChange={(e) =>
+                  update({ extraLines: design.extraLines.map((v, j) => i === j ? e.target.value : v) })} />
+              <button type="button" aria-label={(vi ? 'Xóa dòng ' : 'Remove line ') + (i + 3)}
+                onClick={() => update({ extraLines: design.extraLines.filter((_, j) => i !== j) })}>×</button>
+            </div>)}
+            {design.extraLines.length < 4 && <button type="button"
+              onClick={() => update({ extraLines: [...design.extraLines, ''] })}>{vi ? '+ Thêm hàng chữ' : '+ Add line'}</button>}
+            <FontControls design={design} update={update} vi={vi} />
             <ImportButton vi={vi} design={design} update={update} kind="logo" />
           </fieldset>
           <fieldset>
@@ -303,12 +329,9 @@ export default function PetClickerPage() {
             </div>
             {!design.photo && <label className="pet-clicker-four"><input type="checkbox" checked={design.fourColors}
               onChange={(event) => update({ fourColors: event.target.checked })} />{design.pet === 'pony' ? (vi ? 'Gộp lưỡi và bờm (4 màu)' : 'Merge tongue and mane (4 colors)') : t.four}</label>}
+            <Palettes design={design} update={update} vi={vi} />
           </fieldset>
           <div className="pet-clicker-dimensions">
-            <label><span>{t.width}<span>{design.faceWidth} mm</span></span>
-              <input type="range" aria-label={t.width} min={30} max={48} value={design.faceWidth}
-                onChange={(event) => update({ faceWidth: event.target.valueAsNumber })} />
-            </label>
             <label><span>{t.fit}<span>{design.socketFit}%</span></span>
               <input type="range" aria-label={t.fit} min={-2} max={3} step={0.25} value={design.socketFit}
                 onChange={(event) => update({ socketFit: event.target.valueAsNumber })} />
@@ -321,9 +344,11 @@ export default function PetClickerPage() {
         <section className="pet-clicker-stage" aria-label={t.preview} aria-busy={!current}>
           <div className="pet-clicker-view-bar">
             <div role="group" aria-label={t.preview}>
-              <button type="button" aria-pressed={!exploded} onClick={() => setExploded(false)}><Box size={16} />{t.assembled}</button>
-              <button type="button" aria-pressed={exploded} onClick={() => setExploded(true)}><Layers3 size={16} />{t.exploded}</button>
-              <button type="button" disabled={exploded || !model || webglError} className="pet-clicker-press"
+              <button type="button" aria-pressed={view === 'assembled'} onClick={() => setView('assembled')}><Box size={16} />{t.assembled}</button>
+              <button type="button" aria-pressed={exploded} onClick={() => setView('exploded')}><Layers3 size={16} />{t.exploded}</button>
+              <button type="button" aria-pressed={view === 'base'} onClick={() => setView('base')}>{vi ? 'Đế MX' : 'MX base'}</button>
+              <button type="button" aria-pressed={view === 'top'} onClick={() => setView('top')}>{vi ? 'Nắp thú' : 'Pet cap'}</button>
+              <button type="button" disabled={view !== 'assembled' || !model || webglError} className="pet-clicker-press"
                 onPointerDown={(event) => {
                   event.currentTarget.setPointerCapture(event.pointerId);
                   viewer.current?.setCapTravel(CAP_TRAVEL_MM);

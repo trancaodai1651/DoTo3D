@@ -170,10 +170,6 @@
   color: #ffffff;
 }
 
-.ff-app-shell .desktop-update {
-  top: calc(var(--ff-topbar-height) + 10px);
-}
-
 .ff-app-shell input[type='range'] {
   accent-color: var(--ff-primary);
 }
@@ -184,4 +180,10 @@
     max-height: none;
     overflow: auto;
   }
+}
+
+/* Reserve the action buttons' full width, including the desktop updater. */
+.ff-app-shell .ff-topbar-right { flex-shrink: 0; }
+@media (max-width: 900px) {
+  .ff-app-shell .ff-address-bar { display: none; }
 }

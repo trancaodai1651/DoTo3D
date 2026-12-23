@@ -6,7 +6,7 @@ import type { Ring } from '../../clicker/types';
 // split, or a hole meet the outside, without connecting unrelated vertices.
 // All rings share indices with the next strip, including the vertical wall.
 export function roundedTop(api: ManifoldToplevel, ctx: BuildContext, section: CrossSection,
-  bottom: number, top: number, radius: number) {
+  bottom: number, top: number, radius: number, tapered = false) {
   const { track } = ctx;
   const r = Math.min(radius, (top - bottom) * 0.94);
   const plain = () => track(track(section.extrude(top - bottom)).translate([0, 0, bottom]));
@@ -27,22 +27,26 @@ export function roundedTop(api: ManifoldToplevel, ctx: BuildContext, section: Cr
   let paths = section.toPolygons();
   const floor = add(paths, bottom);
   cap(paths, floor, true);
-  let upper = add(paths, top - r);
-  floor.forEach((loop, i) => loop.forEach((a, j) => {
+  let upper = tapered ? floor : add(paths, top - r);
+  if (!tapered) floor.forEach((loop, i) => loop.forEach((a, j) => {
     const k = (j + 1) % loop.length;
     triangles.push(a, loop[k], upper[i][k], a, upper[i][k], upper[i][j]);
   }));
-  const segments = r > 0.36 ? 6 : 4;
+  const segments = tapered ? 8 : r > 0.36 ? 6 : 4;
   for (let step = 1; step <= segments; step++) {
     const angle = Math.PI * step / (2 * segments);
-    const shrink = r * (1 - Math.cos(angle));
+    // A constant draft component starts the slope at the footprint, then
+    // the quarter ellipse rounds over to a horizontal top.
+    const arc = 1 - Math.cos(angle);
+    const shrink = r * (tapered ? 0.42 * Math.sin(angle) + 0.58 * arc : arc);
     const next = track(section.offset(-shrink, 'Round', 2, 28)).toPolygons();
     if (!next.length) {
       // A fine feature can disappear before the full radius is reached.
+      if (upper === floor) return plain();
       for (const i of upper.flat()) coordinates[i * 3 + 2] = top;
       break;
     }
-    const ids = add(next, top - r * (1 - Math.sin(angle)));
+    const ids = add(next, top - (tapered ? top - bottom : r) * (1 - Math.sin(angle)));
     const opposite = <T,>(rows: T[][]) => rows.map((row) => [...row].reverse());
     cap([...paths, ...opposite(next)], [...upper, ...opposite(ids)]);
     paths = next;

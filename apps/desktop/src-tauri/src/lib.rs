@@ -1,5 +1,6 @@
 use serde::Serialize;
 use tauri_plugin_dialog::DialogExt;
+mod fonts;
 mod makerworld;
 mod updates;
 
@@ -61,6 +62,8 @@ pub fn run() {
         .manage(updates::PendingUpdate::default())
         .invoke_handler(tauri::generate_handler![
             desktop_status,
+            fonts::installed_fonts,
+            fonts::read_installed_font,
             makerworld::makerworld_request,
             updates::check_desktop_update,
             updates::install_desktop_update,

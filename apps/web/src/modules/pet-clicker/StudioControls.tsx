@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { entries, deletePhoto, readPhoto, saveAsset, type Entry } from './assets';
 import { importArt } from './image';
 import { petArtwork } from './artwork';
 import { readCollection, writeCollection, type SavedPet } from './collection';
@@ -17,6 +18,12 @@ export function ImportButton({ vi, design, update, kind }: Props & { kind: 'phot
   const [error, setError] = useState(false);
   const [removeMatte, setRemoveMatte] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState<Entry[]>([]);
+  const photoId = design.photo?.libraryId ?? '';
+  const [storageError, setStorageError] = useState(false);
+  useEffect(() => {
+    if (kind === 'photo') entries('photos').then(setSaved).catch(() => setStorageError(true));
+  }, [kind]);
   const art = design[kind];
   const label = kind === 'photo' ? (vi ? 'Nhập ảnh thú cưng' : 'Import pet photo') : (vi ? 'Thêm logo' : 'Add logo');
   return <div className="pet-import">
@@ -30,7 +37,14 @@ export function ImportButton({ vi, design, update, kind }: Props & { kind: 'phot
         try {
           const parsed = await importArt(file, removeMatte);
           if (kind === 'logo') update({ logo: parsed, logoRegion: -1 });
-          else update({ photo: parsed });
+          else {
+            try {
+              const row = await saveAsset('photos', parsed.name, parsed);
+              setSaved((old) => [row, ...old]);
+              update({ photo: { ...parsed, libraryId: row.id } });
+              setStorageError(false);
+            } catch { update({ photo: parsed }); setStorageError(true); }
+          }
         } catch { setError(true); }
         finally { setBusy(false); }
       }} />
@@ -39,6 +53,35 @@ export function ImportButton({ vi, design, update, kind }: Props & { kind: 'phot
       onChange={(e) => setRemoveMatte(e.target.checked)} />{vi ? 'Bỏ nền đồng màu khi nhập' : 'Remove plain background on import'}</label>
     <small>{kind === 'photo' ? (vi ? 'Ảnh thành tối đa 4 mảng màu nổi.' : 'Up to 4 raised color groups.')
       : (vi ? 'Logo một màu bên dưới tên. Dùng ảnh nền trong hoặc trắng.' : 'Single color below the name. Use transparent or white backgrounds.')}</small>
+    {kind === 'photo' && <>
+      <small>{vi ? 'Tự lưu mẫu ảnh đã tách màu trên máy.' : 'Converted artwork is saved automatically on this device.'}</small>
+      {saved.length > 0 && <div className="pet-actions">
+        <select aria-label={vi ? 'Ảnh đã lưu' : 'Saved photos'} value={art ? photoId : ''} disabled={busy}
+          onChange={async (e) => {
+            const id = e.target.value;
+            if (!id) return;
+            setBusy(true);
+            try {
+              const photo = await readPhoto(id);
+              if (!photo) throw new Error();
+              update({ photo: { ...photo, libraryId: id } });
+              setStorageError(false);
+            } catch { setStorageError(true); }
+            finally { setBusy(false); }
+          }}>
+          <option value="" disabled>{vi ? 'Ảnh đã lưu' : 'Saved photos'} ({saved.length})</option>
+          {saved.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
+        </select>
+        {art && saved.some((row) => row.id === photoId) && <button type="button" disabled={busy} onClick={async () => {
+          try {
+            await deletePhoto(photoId);
+            setSaved((old) => old.filter((row) => row.id !== photoId));
+            update({ photo: { ...art, libraryId: undefined } });
+          } catch { setStorageError(true); }
+        }}>{vi ? 'Xóa khỏi kho' : 'Delete saved'}</button>}
+      </div>}
+      {storageError && <small role="alert">{vi ? 'Không truy cập được kho ảnh. Kiểm tra dung lượng.' : 'Could not access saved photos. Check available storage.'}</small>}
+    </>}
     {error && <small role="alert">{vi ? 'Không đọc được hình. Chọn PNG, JPG, WebP có nội dung, tối đa 20 MB.' : 'Use a nonempty PNG, JPG or WebP up to 20 MB.'}</small>}
     {art && <>
       <div className="pet-actions"><span>{art.name}</span><button type="button" onClick={() => {setError(false); update({ [kind]: undefined });}}>
@@ -68,7 +111,7 @@ export function ReliefControls({ vi, design, update, selected, select }: Props &
 }) {
   const list: Zone[] = design.photo ? design.photo.regions.map((_, i) => ('photo' + i) as Zone)
     : Array.from(new Set(petArtwork(design).layers.map((layer) => layer.zone)));
-  if ([design.name, design.secondLine, design.thirdLine].some((v) => v.trim())) list.push('raised-name');
+  if ([design.name, design.secondLine, ...design.extraLines].some((v) => v.trim())) list.push('raised-name');
   if (design.logo) list.push('logo');
   const zone = list.includes(selected) ? selected : list[0];
   const base = zone === 'raised-name' || zone === 'logo';
@@ -78,6 +121,8 @@ export function ReliefControls({ vi, design, update, selected, select }: Props &
     <label><span>{vi ? 'Bo viền đế' : 'Body radius'}<span>{design.rounding.toFixed(1)} mm</span></span>
       <input type="range" min={0} max={1.4} step={0.1} value={design.rounding}
         aria-label={vi ? 'Bo viền đế' : 'Body radius'} onChange={(e) => update({ rounding: e.target.valueAsNumber })} /></label>
+    <label className="pet-clicker-four"><input type="checkbox" checked={design.tapered}
+      onChange={(e) => update({ tapered: e.target.checked })} />{vi ? 'Vát cong từ chân mảng nổi' : 'Slope relief from its base'}</label>
     <small>{vi ? 'Mép chữ và các vùng nhỏ được bo theo tỉ lệ.' : 'Letters and fine details use proportional radii.'}</small>
     <label className="pet-clicker-four"><input type="checkbox" checked={design.relief}
       onChange={(e) => update({ relief: e.target.checked })} />{vi ? 'Nổi từng vùng trên nắp' : 'Raised cap regions'}</label>
@@ -89,7 +134,7 @@ export function ReliefControls({ vi, design, update, selected, select }: Props &
       <input type="range" aria-label={vi ? 'Độ nổi' : 'Extrusion'} min={base ? 0.2 : 0} max={3} step={0.2}
         disabled={!base && !design.relief} value={height} onChange={(e) =>
           update({ heights: { ...design.heights, [zone]: e.target.valueAsNumber } })} /></label>
-    <button type="button" onClick={() => update({ heights: {}, rounding: 1, relief: true })}>
+    <button type="button" onClick={() => update({ heights: {}, rounding: 1, relief: true, tapered: true })}>
       {vi ? 'Khôi phục độ nổi và bo cạnh' : 'Restore heights and rounding'}</button>
   </fieldset>;
 }

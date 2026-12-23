@@ -40,8 +40,16 @@ export function DesktopUpdater() {
     catch { setError(true); setMessage(vi ? 'Cập nhật chưa thành công. Bản hiện tại vẫn dùng được; hãy thử lại.' : 'Update failed. Your current version is still available; please retry.'); }
     finally { inFlight.current = false; setStatus('idle'); }
   }
+  useEffect(() => {
+    if (!message) return;
+    const timer = window.setTimeout(() => setMessage(''), 6500);
+    return () => window.clearTimeout(timer);
+  }, [message]);
+  const label = status === 'checking' ? (vi ? 'Đang kiểm tra…' : 'Checking…')
+    : (vi ? 'Kiểm tra cập nhật' : 'Check for updates');
   return <aside className="desktop-update" aria-label={vi ? 'Cập nhật ứng dụng' : 'App updates'}>
-    <button className="desktop-update-check" disabled={status !== 'idle'} onClick={() => void check(true)}><RefreshCw size={13}/>{status === 'checking' ? (vi ? 'Đang kiểm tra…' : 'Checking…') : (vi ? 'Kiểm tra cập nhật' : 'Check for updates')}</button>
+    <button className="ff-icon-btn" aria-label={label} title={label} disabled={status !== 'idle'}
+      onClick={() => void check(true)}><RefreshCw size={15}/></button>
     {update && <section className="desktop-update-card" aria-label={vi ? 'Có bản cập nhật mới' : 'Update available'}>
       <strong>{vi ? 'Có phiên bản mới' : 'Update available'} · {update.version}</strong>
       <p>{vi ? 'Ứng dụng sẽ tải, xác minh chữ ký và tự cài đặt. Hãy lưu công việc trước khi cập nhật; ứng dụng sẽ khởi động lại.' : 'The app will download, verify and install the update, then restart. Save your work before updating.'}</p>

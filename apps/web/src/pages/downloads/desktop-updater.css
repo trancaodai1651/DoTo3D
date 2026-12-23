@@ -1,1 +1,15 @@
-.desktop-update{position:relative;z-index:80;display:flex;justify-content:flex-end;padding:4px 18px;background:#142019;color:#dbe8df;font-size:12px}.desktop-update button{font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:1px solid #ffffff28;border-radius:6px;padding:8px 12px;color:inherit;background:transparent}.desktop-update button:disabled{opacity:.5;cursor:wait}.desktop-update button:focus-visible{outline:2px solid #b1dac7;outline-offset:3px}.desktop-update .desktop-update-check{border:0;padding:4px}.desktop-update-card{position:absolute;top:100%;right:18px;width:min(430px,calc(100vw - 36px));padding:22px;background:#192a20;border:1px solid #60836b;border-radius:12px;box-shadow:0 15px 60px #0008}.desktop-update-card strong{font-size:17px}.desktop-update-card p{line-height:1.7;color:#c0d0c5}.desktop-update-card>div{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.desktop-update-card>div>button:first-child{background:#b1dac7;color:#15251d}.desktop-update-notes{max-height:180px;overflow:auto;white-space:pre-wrap}.desktop-update-message{margin:4px 12px;max-width:450px}.desktop-update-message[role=alert]{color:#ffc0ab}
+.desktop-update { display:flex; font-size:12px; }
+.desktop-update-card, .desktop-update-message {
+  position:fixed; top:calc(var(--ff-topbar-height) + 6px); right:14px; z-index:80;
+  width:min(410px,calc(100vw - 28px)); max-height:calc(100dvh - var(--ff-topbar-height) - 20px);
+  overflow:auto; padding:16px; border:1px solid var(--ff-border); border-radius:12px;
+  background:var(--ff-surface); color:var(--ff-text); box-shadow:0 12px 32px #0003;
+  white-space:normal; line-height:1.55; margin:0;
+}
+.desktop-update-message { top:auto; bottom:12px; pointer-events:none; }
+.desktop-update-message[role=alert] { color:var(--ff-danger); }
+.desktop-update-card strong { font-size:16px; }
+.desktop-update-card > div { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+.desktop-update-card button { display:flex; align-items:center; gap:6px; padding:8px 12px; border-radius:6px; cursor:pointer; }
+.desktop-update-card button:first-child { background:var(--ff-primary); color:white; }
+.desktop-update-notes { max-height:180px; overflow:auto; white-space:pre-wrap; }

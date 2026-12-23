@@ -86,3 +86,9 @@
 - Bảng đối chiếu dùng khung hình gốc lưu cục bộ riêng. Không đưa ảnh TikTok, bản lưu riêng hay bộ cài vào Git. Khi bàn giao cần kèm kết quả xuất thử, kiểm tra cắt lớp nếu đổi mesh và xác minh bản phát hành Windows.
 
 - Đã phát hành [v0.1.23](https://github.com/trancaodai1651/DoTo3D/releases/tag/v0.1.23), nguồn `14b3471`. Bộ cài trực tiếp x64 và gói mẫu đã tải lại, khớp SHA-256. Xem mục 7 trong HANDOVER.md. Gói mẫu có `Xem-mau.html` cho phép xoay bốn mô hình từ 3MF, xem chính diện và thử bấm. Kết quả kiểm tra gồm 142 bài đạt, một bỏ qua, 15 dự án cắt lớp và 10 STL kín.
+
+### Pet Clicker 0.1.24
+
+Giữ hình thú độc lập khi sửa tên. Đo chữ theo H, hai ô ban đầu và thêm tới sáu dòng, chuyển thirdLine sang extraLines khi mở mẫu cũ. Giữ riêng độ rộng hình, độ dày viền và phần nối tên. Hốc bên dưới mặt thú rỗng đến đáy 1,6 mm ngoài bốn vách dưỡng switch. Tùy chọn vát từ chân dùng cùng mesh trên preview và khi xuất. Có góc xem riêng đế và nắp. Xem HANDOVER.md mục 8 và README module.
+
+Lưu ảnh đã tách màu và tệp phông trên máy bằng IndexedDB. Giữ 32 cặp màu, bộ màu người dùng và bộ sưu tập thiết kế độc lập. Phông Windows dùng ID trong danh sách được Rust liệt kê. Nút cập nhật nằm trong thanh công cụ, tránh thanh ngang phủ nội dung. Kiểm tra cả màn hình nhỏ, phông, hình học, cắt lớp, Git và Windows khi phát hành.

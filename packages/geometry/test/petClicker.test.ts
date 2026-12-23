@@ -3,6 +3,9 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import Module from '../../../apps/web/node_modules/manifold-3d/manifold.js';
 import { unzipSync, strFromU8 } from '../../../apps/web/node_modules/fflate';
 import { buildPetClicker, readMxTool, RING_BORE } from '../../../apps/web/src/modules/pet-clicker/geometry';
+import { bundled } from '../../../apps/web/src/modules/pet-clicker/assets';
+import { roundedTop } from '../../../apps/web/src/modules/pet-clicker/fillet';
+import { BuildContext } from '../../../apps/web/src/clicker/geometry/buildContext';
 import { buildLettering, parseNameFont } from '../../../apps/web/src/modules/pet-clicker/lettering';
 import { readCollection, writeCollection } from '../../../apps/web/src/modules/pet-clicker/collection';
 import { imageToArt } from '../../../apps/web/src/modules/pet-clicker/image';
@@ -34,22 +37,104 @@ describe('Pet clicker print geometry', () => {
   });
 
   it('lays out Vietnamese accents and keeps blank plates and invalid input predictable', () => {
-    expect(buildLettering(font, ['Hải', 'Đăng'], 40)).toEqual(buildLettering(font, ['Hải', 'Đăng'], 40));
-    expect(buildLettering(font, ['  ', ''], 40)).toEqual({ lettering: [], labelHeight: 0 });
-    expect(() => buildLettering(font, ['🐱'], 40)).toThrow('unsupported-character');
-    expect(() => buildLettering(font, ['WWWWWWWWWWWWWWWWWW'], 30)).toThrow('name-too-long');
+    expect(buildLettering(font, ['Hải', 'Đăng'], 8)).toEqual(buildLettering(font, ['Hải', 'Đăng'], 8));
+    expect(buildLettering(font, ['  ', ''], 8)).toEqual({ lettering: [], labelHeight: 0 });
+    expect(() => buildLettering(font, ['🐱'], 8)).toThrow('unsupported-character');
+    expect(() => buildLettering(font, ['WWWWWWWWWWWWWWWWWW'], 9)).toThrow('name-too-long');
   });
+
+  it('loads each shipped font at a specified cap height', () => {
+    for (const id of bundled) {
+      const typeface = parseNameFont(loadAsset('fonts/' + id + '.ttf'));
+      expect(buildLettering(typeface, ['H'], 7).labelHeight, id).toBeCloseTo(7);
+    }
+  }, 30000);
+
+  it('slopes the entire raised wall and retains the optional straight profile', () => {
+    const context = new BuildContext(wasm);
+    const foot = context.track(wasm.CrossSection.square([12, 10], true));
+    try {
+      for (const taper of [true, false]) {
+        const shape = roundedTop(wasm, context, foot, 0, 3, 0.7, taper);
+        const areas = [0.05, 0.6, 1.5, 2.25, 2.95].map((z) => context.track(shape.slice(z)).area());
+        if (taper) expect(areas.every((area, i) => !i || area < areas[i - 1])).toBe(true);
+        else expect(areas[0]).toBeCloseTo(areas[3], 5);
+      }
+    } finally { context.cleanup(); }
+  });
+
+  it('keeps physical text size constant across lines, pet widths and old drafts', () => {
+    expect(restoreDesign({ thirdLine: 'Mèo' }).extraLines).toEqual(['Mèo']);
+    const line = buildLettering(font, ['H'], 8);
+    const multi = buildLettering(font, ['H', 'Hoàng Minh', 'Hải', 'An'], 8);
+    expect(multi.lettering.slice(0, line.lettering.length)).toEqual(line.lettering);
+    expect(line.labelHeight).toBeCloseTo(8);
+    expect(buildLettering(font, ['H'], 10).labelHeight).toBeCloseTo(10);
+    expect(restoreDesign({ wall: 20, fontSize: 0 })).toMatchObject({ wall: 8, fontSize: 4 });
+  });
+
+  it('keeps the cap mesh identical for long names and a larger body, with an open well and four MX walls', () => {
+    const socket = readMxTool(wasm, loadAsset('switch/mx/mx-socket.3mf'), true);
+    const stem = readMxTool(wasm, loadAsset('switch/mx/mx-stem.3mf'), false);
+    const original = sampleDesign(SAMPLES[1]);
+    const build = (design: typeof original) => buildPetClicker(wasm, socket, stem, {
+      id: 1, design, ...buildLettering(font, [design.name, design.secondLine], design.fontSize),
+    });
+    const a = build(original);
+    const b = build({ ...original, name: 'Nguyễn Hoàng', wall: 6, labelGap: 8 });
+    expect(b.dimensions[0]).toBeGreaterThan(a.dimensions[0] + 25);
+    expect(b.dimensions[1]).toBeGreaterThan(a.dimensions[1]);
+    const [base, cap] = a.monochrome;
+    // Manifold can triangulate coplanar faces differently across builds.
+    // Compare actual occupied volumes, bounds and relief footprints instead.
+    const asSolid = (part: typeof cap) => {
+      const mesh = new wasm.Mesh(part);
+      mesh.merge();
+      return wasm.Manifold.ofMesh(mesh);
+    };
+    const originalCap = asSolid(cap);
+    const longCap = asSolid(b.monochrome[1]);
+    const removed = originalCap.subtract(longCap);
+    const added = longCap.subtract(originalCap);
+    expect(originalCap.boundingBox()).toEqual(longCap.boundingBox());
+    expect(Math.abs(removed.volume()) + Math.abs(added.volume())).toBeLessThan(0.001);
+    expect(a.parts.find((p) => p.name === 'mx-cap')?.extrudeRegions)
+      .toEqual(b.parts.find((p) => p.name === 'mx-cap')?.extrudeRegions);
+    for (const item of [originalCap, longCap, removed, added]) item.delete();
+    const mesh = new wasm.Mesh(base);
+    mesh.merge();
+    const solid = wasm.Manifold.ofMesh(mesh);
+    const cube = wasm.Manifold.cube([0.6, 0.6, 1], true);
+    const sample = (x: number, y: number, z = -3) => {
+      const probe = cube.translate([x, y, z]);
+      const cut = solid.intersect(probe);
+      const volume = cut.volume();
+      cut.delete();
+      probe.delete();
+      return volume;
+    };
+    expect(sample(0, 0)).toBeCloseTo(0);
+    for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      expect(sample(x * 8.5, y * 8.5)).toBeCloseTo(0.36);
+      expect(sample(x * 11, y * 11)).toBeCloseTo(0);
+      expect(sample(x * 11, y * 11, -8.6)).toBeCloseTo(0.36);
+    }
+    cube.delete();
+    solid.delete();
+    socket.delete();
+    stem.delete();
+  }, 60000);
 
   it('preserves edits across local add, rename, reopen and delete, including a logo and third line', () => {
     const db = new Map<string, string>();
     const store = { getItem: (k: string) => db.get(k) ?? null,
       setItem: (k: string, value: string) => db.set(k, value) };
-    const design = { ...DEFAULT_DESIGN, thirdLine: 'An', heights: { head: 2.6 }, logo: fixture() };
+    const design = { ...DEFAULT_DESIGN, extraLines: ['An'], heights: { head: 2.6 }, logo: fixture() };
     writeCollection(store, { id: 'one', title: 'One', design });
     writeCollection(store, { id: 'one', title: 'Two', design: { ...design, rounding: 0.6 } });
     expect(readCollection(store)).toEqual([{ id: 'one', title: 'Two', design: { ...design, rounding: 0.6 } }]);
     expect(writeCollection(store, 'one')).toEqual([]);
-    expect(restoreDesign({ name: 'Old' })).toMatchObject({ name: 'Old', thirdLine: '', rounding: 1, relief: true });
+    expect(restoreDesign({ name: 'Old' })).toMatchObject({ name: 'Old', extraLines: [], rounding: 1, relief: true });
   });
 
   it('cuts only the connected matte and places colored relief, three lines and logo over a continuous base', () => {
@@ -59,11 +144,11 @@ describe('Pet clicker print geometry', () => {
     expect(() => imageToArt({ width: 8, height: 8, data: new Uint8ClampedArray(256) }, 'empty', true)).toThrow();
     const socket = readMxTool(wasm, loadAsset('switch/mx/mx-socket.3mf'), true);
     const stem = readMxTool(wasm, loadAsset('switch/mx/mx-stem.3mf'), false);
-    const design = { ...DEFAULT_DESIGN, photo, logo: photo, logoRegion: 1, thirdLine: 'An',
+    const design = { ...DEFAULT_DESIGN, photo, logo: photo, logoRegion: 1, extraLines: ['An'],
       heights: { photo1: 2.4, logo: 1.8 }, rounding: 1.4 };
-    const names = [design.name, design.secondLine, design.thirdLine];
-    const lines = buildLettering(font, names, design.faceWidth);
-    expect(lines.labelHeight).toBeGreaterThan(buildLettering(font, names.slice(0, 2), design.faceWidth).labelHeight);
+    const names = [design.name, design.secondLine, ...design.extraLines];
+    const lines = buildLettering(font, names, design.fontSize);
+    expect(lines.labelHeight).toBeGreaterThan(buildLettering(font, names.slice(0, 2), design.fontSize).labelHeight);
     const model = buildPetClicker(wasm, socket, stem, { id: 1, design, ...lines });
     socket.delete();
     stem.delete();
@@ -91,6 +176,7 @@ describe('Pet clicker print geometry', () => {
     { pet: 'cat', faceWidth: 30, socketFit: -2 },
     { pet: 'rabbit', faceWidth: 36, socketFit: 0 },
     { pet: 'bear', faceWidth: 48, socketFit: 3 },
+    { pet: 'hedgehog', faceWidth: 64, socketFit: 0 },
   ] as const)('builds an MX assembly and valid print files for $pet', async ({ pet, faceWidth, socketFit }) => {
     // Let the test runner flush results between CPU-heavy WASM builds.
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -100,7 +186,7 @@ describe('Pet clicker print geometry', () => {
     const design = { ...(sample ? sampleDesign(sample) : DEFAULT_DESIGN), pet: pet as Pet, faceWidth, socketFit };
     design.relief = pet !== 'rabbit';
     design.fourColors = faceWidth === 30;
-    const lines = buildLettering(font, [design.name, design.secondLine], faceWidth);
+    const lines = buildLettering(font, [design.name, design.secondLine], design.fontSize);
     expect(lines.lettering.length).toBeGreaterThanOrEqual(3);
     const model = buildPetClicker(wasm, socket, stem, { id: 1, design, ...lines });
     socket.delete();

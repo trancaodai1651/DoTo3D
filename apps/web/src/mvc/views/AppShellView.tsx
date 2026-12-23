@@ -143,6 +143,7 @@ export function AppShellView({ children }: { children: ReactNode }) {
           </div>
 
           <div className="ff-topbar-right">
+            {isDesktop && <DesktopUpdater />}
             <Link
               to="/downloads"
               className={`ff-icon-btn ${isDownloadsPage ? 'active' : ''}`}
@@ -286,7 +287,6 @@ export function AppShellView({ children }: { children: ReactNode }) {
       )}
 
       <CommandPaletteView />
-      {isDesktop && <DesktopUpdater />}
 
       <div className="ff-app-content">{children}</div>
     </div>

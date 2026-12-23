@@ -24,7 +24,7 @@
 | Sửa trang MakerWorld China (`/makerworld`) | `apps/web/src/mvc/views/MakerworldView.tsx` + `useMakerworldController.ts` + `apps/web/src/pages/makerworld/client.ts` |
 | Sửa giao diện & Shadow DOM của Clicker Lab / Vector / Flex | `apps/web/src/ClickerWorkspacePage.tsx` + `apps/web/src/clicker/ui/index.ts` |
 | Sửa MeKey Studio (`/mekey-studio`) | `apps/web/src/pages/mekey-studio/MekeyStudioPage.tsx` + `mekey-parity.css` + `geometry.worker.ts` |
-| Sửa Clicker Móc Khóa Thú (`/pet-clicker`) | `apps/web/src/modules/pet-clicker/index.tsx`, `model.ts`, `artwork.ts` (đường viền 6 thú), `geometry.ts`, `geometry.worker.ts`, `lettering.ts`, `pet-clicker.css` |
+| Sửa Clicker Móc Khóa Thú (`/pet-clicker`) | `apps/web/src/modules/pet-clicker/index.tsx`, `model.ts`, `artwork.ts` (đường viền 6 thú), `geometry.ts`, `geometry.worker.ts`, `lettering.ts`, `assets.ts`, `DesignControls.tsx`, `pet-clicker.css`, `apps/desktop/src-tauri/src/fonts.rs` |
 | Sửa Flex Lamp (`/flex-lamp`) | `apps/web/src/FlexLampWorkspacePage.tsx` + `apps/web/src/pages/flex-lamp/flex-lamp.css` + `apps/web/src/flexLamp/geometry.ts` |
 | Sửa Model Maker / OpenSCAD (`/parametric-model-maker`) | `apps/web/src/pages/parametric-model-maker/ParametricModelMakerPage.tsx` + `workspace-ui.css` + `wavyGeometry.ts` |
 | Sửa từ điển song ngữ VI / EN | `apps/web/src/lib/i18n.tsx` |
@@ -74,7 +74,7 @@
 | `apps/web/src/modules/makerworld/index.tsx` | Entrypoint cô lập của MakerWorld China |
 | `apps/web/src/modules/clicker-lab/index.tsx` | Entrypoint cô lập của Clicker Lab |
 | `apps/web/src/modules/clicker-generator/index.tsx` | Entrypoint cô lập của Clicker Generator |
-| `apps/web/src/modules/pet-clicker/index.tsx` | 6 mẫu thú MX, tên 1–3 dòng, PNG, 3MF ghép/tách và STL. Xem `StudioControls.tsx`, `collection.ts`, `image.ts` cho ảnh, logo và bộ sưu tập, `fillet.ts` và `relief.ts` cho bo mép và vùng nổi |
+| `apps/web/src/modules/pet-clicker/index.tsx` | 6 mẫu thú MX, đế rỗng, tên tối đa 6 dòng, phông và bộ màu, PNG, 3MF ghép/tách và STL. Xem `StudioControls.tsx`, `collection.ts`, `image.ts` cho ảnh, logo và bộ sưu tập, `fillet.ts` và `relief.ts` cho bo mép và vùng nổi |
 | `apps/web/src/modules/mekey-studio/index.tsx` | Entrypoint cô lập của MeKey Studio |
 | `apps/web/src/modules/multi-color/index.tsx` | Entrypoint cô lập của Multi Color |
 | `apps/web/src/modules/svg-layers/index.tsx` | Entrypoint cô lập của SVG Layers |
