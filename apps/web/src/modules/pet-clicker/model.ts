@@ -17,7 +17,21 @@ export const PETS = {
 
 export type Pet = keyof typeof PETS;
 
+export interface PhotoArt {
+  name: string;
+  regions: { rings: Ring[]; color: string }[];
+  outline: Ring[];
+}
+
 export interface PetDesign {
+  thirdLine: string;
+  photo?: PhotoArt;
+  logo?: PhotoArt;
+  logoSize: number;
+  logoRegion: number;
+  rounding: number;
+  relief: boolean;
+  heights: Record<string, number>;
   pet: Pet;
   name: string;
   secondLine: string;
@@ -31,6 +45,11 @@ export interface PetDesign {
   inkColor: string;
   tongueColor: string;
   fourColors: boolean;
+}
+
+export function petColors(pet: Pet) {
+  return { detailColor: PETS[pet].color, faceColor: pet === 'pony' ? '#e3c294' : ivory,
+    accentColor: pet === 'pony' ? ivory : '#f8a4ac' };
 }
 
 export const SAMPLES = [
@@ -47,8 +66,8 @@ export const PAIRS = [
 
 export function sampleDesign(sample: typeof SAMPLES[number]): PetDesign {
   return {
-    ...sample, faceWidth: 40, socketFit: 0, faceColor: ivory,
-    detailColor: PETS[sample.pet].color, accentColor: '#f8a4ac', inkColor: '#38282a',
+    ...sample, thirdLine: '', rounding: 1, relief: true, heights: {}, logoSize: 15, logoRegion: -1,
+    photo: undefined, logo: undefined, faceWidth: 40, socketFit: 0, ...petColors(sample.pet), inkColor: '#38282a',
     tongueColor: '#e53746', fourColors: false,
   };
 }
@@ -57,15 +76,31 @@ export const DEFAULT_DESIGN = sampleDesign(SAMPLES[0]);
 
 const STORAGE_KEY = 'doto3d-pet-clicker-draft';
 
-export function readDraft(): PetDesign {
+function art(value?: PhotoArt) {
+  const rings = (paths: Ring[]) => Array.isArray(paths) && paths.length > 0 && paths.every((path) =>
+    Array.isArray(path) && path.length >= 3 && path.every((p) =>
+      Array.isArray(p) && p.length === 2 && p.every((n) => Number.isFinite(n) && Math.abs(n) <= 1)));
+  if (value && typeof value.name === 'string' && rings(value.outline) && Array.isArray(value.regions)
+    && value.regions.length <= 4 && value.regions.length > 0 && value.regions.every((r) =>
+      r && /^#[a-f\d]{6}$/i.test(r.color) && rings(r.rings))) return value;
+}
+
+export function restoreDesign(saved: Partial<PetDesign> | null): PetDesign {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null') as Partial<PetDesign> | null;
     if (!saved) return DEFAULT_DESIGN;
     const inRange = (value: number | undefined, min: number, max: number, fallback: number) =>
       typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
     const color = (value: string | undefined, fallback: string) =>
       typeof value === 'string' && /^#[a-f\d]{6}$/i.test(value) ? value : fallback;
     return {
+      thirdLine: typeof saved.thirdLine === 'string' ? saved.thirdLine.slice(0, 18) : '',
+      rounding: inRange(saved.rounding, 0, 1.4, 1),
+      logoRegion: Math.floor(inRange(saved.logoRegion, -1, 3, -1)),
+      logoSize: inRange(saved.logoSize, 8, 28, 15),
+      relief: saved.relief !== false,
+      heights: Object.fromEntries(Object.entries(saved.heights ?? {}).filter(([, h]) =>
+        Number.isFinite(h) && h >= 0 && h <= 3)),
+      photo: art(saved.photo), logo: art(saved.logo),
       pet: saved.pet && Object.hasOwn(PETS, saved.pet) ? saved.pet : DEFAULT_DESIGN.pet,
       name: typeof saved.name === 'string' ? saved.name.slice(0, 18) : DEFAULT_DESIGN.name,
       secondLine: typeof saved.secondLine === 'string' ? saved.secondLine.slice(0, 18) : DEFAULT_DESIGN.secondLine,
@@ -83,6 +118,12 @@ export function readDraft(): PetDesign {
   } catch {
     return DEFAULT_DESIGN;
   }
+}
+
+export function readDraft() {
+  try {
+    return restoreDesign(JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null'));
+  } catch { return DEFAULT_DESIGN; }
 }
 
 export function saveDraft(design: PetDesign) {
@@ -103,6 +144,7 @@ export interface BuildRequest {
 export type WorkerRequest = (BuildRequest | { previewSwitch: true }) & { assetRoot: string };
 
 export interface PetModel {
+  faceUp: boolean;
   parts: ClickerPart[];
   monochrome: ClickerPart[];
   dimensions: [number, number, number];

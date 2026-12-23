@@ -10,16 +10,18 @@ import { useI18n } from '../../lib/i18n';
 import { useAppShellController } from '../../mvc/controllers/useAppShellController';
 import { buildLettering, loadNameFont } from './lettering';
 import {
-  DEFAULT_DESIGN, PAIRS, PETS, SAMPLES, readDraft, sampleDesign, saveDraft,
+  DEFAULT_DESIGN, PAIRS, PETS, SAMPLES, petColors, readDraft, sampleDesign, saveDraft,
   type BuildReply, type WorkerRequest, type Pet, type PetDesign, type PetModel,
 } from './model';
 import { petArtwork, pigments } from './artwork';
 import { CAP_TRAVEL_MM } from './model';
+import { zones, type Zone } from './relief';
+import { Library, ReliefControls, ImportButton, type Panel } from './StudioControls';
 import './pet-clicker.css';
 
 const PetIcon = memo(function PetIcon({ pet }: { pet: Pet }) {
   const art = petArtwork({ pet });
-  const colors = pigments({ ...DEFAULT_DESIGN, detailColor: PETS[pet].color });
+  const colors = pigments({ ...DEFAULT_DESIGN, pet, ...petColors(pet) });
   const outline = art.layers.filter((layer) => layer.outline).map(({ path }) =>
     'M' + path.map(([x, y]) => x + ',' + y).join('L') + 'Z').join('');
   const clipId = 'pet-shape-' + pet;
@@ -46,7 +48,7 @@ const copy = {
     working: 'Đang dựng mô hình…', ready: 'Sẵn sàng xuất', exported: 'Đã lưu file.',
     meshError: 'Dựng mô hình thất bại. Thử nạp lại hoặc đổi thiết lập.',
     glyphError: 'Tên có ký tự ngoài phông chữ. Hãy dùng chữ, số hoặc dấu có trong phông.',
-    longError: 'Dòng tên quá dài ở kích thước này. Hãy chia hai dòng hoặc tăng bề rộng.',
+    longError: 'Dòng tên quá dài ở kích thước này. Hãy chia thành 2–3 dòng hoặc tăng bề rộng.',
     previewError: 'Không mở được WebGL. Bạn vẫn có thể xuất file khi mô hình sẵn sàng.',
     exportError: 'Lưu file thất bại. Vui lòng thử lại.',
     retry: 'Nạp lại mô hình', reset: 'Đặt lại',
@@ -65,7 +67,7 @@ const copy = {
     working: 'Building model…', ready: 'Ready to export', exported: 'File saved.',
     meshError: 'Could not build the model. Reload it or change the settings.',
     glyphError: 'The name contains a character outside the font. Use supported lettering, numbers or punctuation.',
-    longError: 'The name is too long for this size. Use two lines or increase the width.',
+    longError: 'The name is too long for this size. Use two or three lines or increase the width.',
     previewError: 'WebGL is unavailable. You can export once the model is ready.',
     exportError: 'Could not save the file. Please try again.',
     retry: 'Reload model', reset: 'Reset',
@@ -82,6 +84,9 @@ export default function PetClickerPage() {
   const { theme } = useAppShellController();
   const t = copy[language];
   const [design, setDesign] = useState(readDraft);
+  const vi = language === 'vi';
+  const [panel, setPanel] = useState<Panel>('design');
+  const [selected, setSelected] = useState<Zone>('head');
   const [build, setBuild] = useState<BuildState>();
   const [attempt, setAttempt] = useState(0);
   const [exploded, setExploded] = useState(false);
@@ -124,7 +129,16 @@ export default function PetClickerPage() {
   useEffect(() => {
     const instance = viewer.current;
     if (!instance || !model) return;
-    const frame = model.dimensions.map((dim) => dim.toFixed(1)).join('/');
+    instance.onPartPick((i, _x, _y, _shift, region) => {
+      if (i === null) return;
+      const name = model.parts[i]?.name ?? '';
+      const zone = region ?? (name === 'raised-name' ? name : name.replace(/^(raised|inlay)-/, '').split('-')[0]);
+      if (Object.hasOwn(zones, zone)) {
+        setPanel('relief');
+        setSelected(zone as Zone);
+      }
+    });
+    const frame = model.dimensions.slice(0, 2).map((dim) => dim.toFixed(1)).join('/');
     instance.setParts(model.parts, frame === lastFrame.current);
     instance.setSwitchPlacements([{ x: 0, y: 0, rotation: 0, topZ: 30 }]);
     lastFrame.current = frame;
@@ -169,7 +183,7 @@ export default function PetClickerPage() {
         font.current ??= loadNameFont().catch((reason) => { font.current = null; throw reason; });
         const typeface = await font.current;
         if (!active) return;
-        const letters = buildLettering(typeface, [design.name, design.secondLine], design.faceWidth);
+        const letters = buildLettering(typeface, [design.name, design.secondLine, design.thirdLine], design.faceWidth);
         instance.postMessage({ id, design, ...letters, assetRoot } satisfies WorkerRequest);
       } catch (reason) {
         if (active) setBuild({ design, error: reason instanceof Error ? reason.message : 'geometry' });
@@ -187,9 +201,9 @@ export default function PetClickerPage() {
     if (!current || !('model' in current) || saving) return;
     setSaving(true);
     setSaveStatus(undefined);
-    const label = [design.name, design.secondLine].join('-').normalize('NFC')
+    const label = [design.name, design.secondLine, design.thirdLine].join('-').normalize('NFC')
       .replace(/[^\p{L}\d]+/gu, '-').replace(/^-|-$/g, '');
-    const fileName = ['doto3d', design.pet, label, format === 'split' ? '3mf' : 'clicker']
+    const fileName = ['doto3d', design.photo ? 'photo' : design.pet, label, format === 'split' ? '3mf' : 'clicker']
       .filter(Boolean).join('-') + (['zip', 'split'].includes(format) ? '.zip' : '.' + format);
     try {
       if (format === 'png') {
@@ -198,14 +212,14 @@ export default function PetClickerPage() {
         if (await downloadFile(picture, fileName)) setSaveStatus('saved');
         return;
       }
-      const parts = current.model.parts;
+      const { parts, faceUp } = current.model;
       const slice = (group?: 'base' | 'top') => buildThreeMF(group ? parts.filter((p) => p.group === group) : parts,
-        { target: 'bambu', topOrientation: 'face-down', supports: 'off' });
+        { target: 'bambu', topOrientation: faceUp ? 'face-up' : 'face-down', supports: faceUp && group !== 'base' ? 'on' : 'off' });
       const data = format === '3mf' ? slice()
         : format === 'split' ? zipSync({ '01-mx-body.3mf': slice('base'), '02-mx-cap.3mf': slice('top') })
         : zipSync({
           '01-mx-body.stl': buildSTLPart(current.model.monochrome, 'base'),
-          '02-mx-cap.stl': buildSTLPart(current.model.monochrome, 'top'),
+          '02-mx-cap.stl': buildSTLPart(current.model.monochrome, 'top', faceUp),
         });
       const saved = await downloadFile(new Blob([new Uint8Array(data)], {
         type: format === '3mf' ? 'model/3mf' : 'application/zip',
@@ -229,31 +243,43 @@ export default function PetClickerPage() {
         <div><h1>{t.title}</h1><p>{t.subtitle}</p></div>
         <div className="pet-clicker-samples" role="group" aria-label={t.samples}>
           {SAMPLES.map((sample) => <button key={sample.pet} type="button"
-            onClick={() => update(sampleDesign(sample))}>
+            onClick={() => { update(sampleDesign(sample)); setPanel('design'); setSelected('head'); }}>
             <i style={{ background: sample.bodyColor }} />{sample.name} {sample.secondLine}
           </button>)}
         </div>
-        <button type="button" onClick={() => update(DEFAULT_DESIGN)}><RotateCcw size={15} />{t.reset}</button>
+        <button type="button" onClick={() => { update(DEFAULT_DESIGN); setPanel('design'); setSelected('head'); }}><RotateCcw size={15} />{t.reset}</button>
       </header>
       <div className="pet-clicker-workbench">
         <aside className="pet-clicker-controls">
+          <div className="pet-tabs">
+            {([['design', vi ? 'Mẫu' : 'Design'], ['relief', vi ? 'Bo & nổi' : 'Relief'],
+              ['library', vi ? 'Bộ sưu tập' : 'Collection']] as const).map(([key, label]) =>
+                <button type="button" key={key} aria-pressed={panel === key} onClick={() => setPanel(key)}>{label}</button>)}
+          </div>
+          <div hidden={panel !== 'library'}><Library vi={vi} design={design} update={update} /></div>
+          {panel === 'relief' && <ReliefControls vi={vi} design={design} update={update} selected={selected} select={setSelected} />}
+          <div className="pet-design" hidden={panel !== 'design'}>
           <fieldset>
             <legend>{t.pet}</legend>
             <div className="pet-clicker-pets">
               {(Object.keys(PETS) as Pet[]).map((pet) => {
-                return <button type="button" key={pet} aria-pressed={pet === design.pet}
-                  onClick={() => update({ pet, detailColor: PETS[pet].color })}>
+                return <button type="button" key={pet} aria-pressed={!design.photo && pet === design.pet}
+                  onClick={() => update({ pet, ...petColors(pet), photo: undefined, heights: {} })}>
                   <PetIcon pet={pet} />{PETS[pet][language]}
                 </button>;
               })}
             </div>
+            <ImportButton vi={vi} design={design} update={update} kind="photo" />
           </fieldset>
           <fieldset>
-            <legend>{t.name}</legend>
+            <legend>{t.name} · 1–3 {vi ? 'dòng' : 'lines'}</legend>
             <input aria-label={t.line1} placeholder={t.line1} value={design.name} maxLength={18}
               onChange={(event) => update({ name: event.target.value })} />
             <input aria-label={t.line2} placeholder={t.line2} value={design.secondLine} maxLength={18}
               onChange={(event) => update({ secondLine: event.target.value })} />
+            <input aria-label={vi ? 'Dòng 3' : 'Line 3'} placeholder={vi ? 'Dòng 3 (tùy chọn)' : 'Line 3 (optional)'}
+              value={design.thirdLine} maxLength={18} onChange={(event) => update({ thirdLine: event.target.value })} />
+            <ImportButton vi={vi} design={design} update={update} kind="logo" />
           </fieldset>
           <fieldset>
             <legend>{t.palette}</legend>
@@ -268,15 +294,15 @@ export default function PetClickerPage() {
               {([
                 ['bodyColor', t.body], ['textColor', t.text],
                 ['faceColor', t.face], ['detailColor', t.details], ['inkColor', t.ink],
-                ['accentColor', t.accent], ['tongueColor', t.tongue],
-              ] as const).map(([key, label]) => <label key={key}>
+                ['accentColor', design.pet === 'pony' ? (vi ? 'Mõm và bụng' : 'Muzzle') : t.accent], ['tongueColor', t.tongue],
+              ] as const).filter(([key]) => !design.photo || key === 'bodyColor' || key === 'textColor').map(([key, label]) => <label key={key}>
                 <input type="color" disabled={key === 'tongueColor' && design.fourColors}
-                  value={key === 'tongueColor' && design.fourColors ? design.accentColor : design[key]} onChange={(event) => update({ [key]: event.target.value })} />
+                  value={key === 'tongueColor' && design.fourColors ? pigments(design).tongueColor : design[key]} onChange={(event) => update({ [key]: event.target.value })} />
                 {label}
               </label>)}
             </div>
-            <label className="pet-clicker-four"><input type="checkbox" checked={design.fourColors}
-              onChange={(event) => update({ fourColors: event.target.checked })} />{t.four}</label>
+            {!design.photo && <label className="pet-clicker-four"><input type="checkbox" checked={design.fourColors}
+              onChange={(event) => update({ fourColors: event.target.checked })} />{design.pet === 'pony' ? (vi ? 'Gộp lưỡi và bờm (4 màu)' : 'Merge tongue and mane (4 colors)') : t.four}</label>}
           </fieldset>
           <div className="pet-clicker-dimensions">
             <label><span>{t.width}<span>{design.faceWidth} mm</span></span>
@@ -288,6 +314,7 @@ export default function PetClickerPage() {
                 onChange={(event) => update({ socketFit: event.target.valueAsNumber })} />
             </label>
             <small>{t.fitHint}</small>
+          </div>
           </div>
         </aside>
 
@@ -325,7 +352,7 @@ export default function PetClickerPage() {
       </div>
       <footer className="pet-clicker-footer">
         <div>
-          <strong>{t.print}</strong><p>{t.instructions}</p>
+          <strong>{model?.faceUp ? (vi ? 'In nắp ngửa, bật hỗ trợ bên dưới' : 'Print cap face up with supports underneath') : t.print}</strong><p>{t.instructions}</p>
         </div>
         <div className="pet-clicker-export">
           <p role="status" data-error={Boolean(error || saveStatus === 'error')}>{message}</p>

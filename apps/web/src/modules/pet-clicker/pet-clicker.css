@@ -136,3 +136,18 @@
   .pet-clicker-export > div { justify-content: flex-start; }
   .pet-clicker-export p { margin-left: 0; }
 }
+
+.pet-design:not([hidden]), .pet-import, .pet-list { display: grid; gap: 10px; min-width: 0; }
+.pet-clicker-controls > * { flex: 0 0 auto; }
+.pet-design[hidden], .pet-clicker-controls [hidden] { display: none; }
+.pet-tabs, .pet-actions, .pet-zones { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.pet-tabs { position: sticky; z-index: 2; top: -13px; background: var(--ff-surface); padding: 8px 0; }
+.pet-tabs button, .pet-actions button { flex: 1; white-space: nowrap; padding: 5px 7px; }
+.pet-actions span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pet-import, .pet-clicker-controls small { font-size: .78rem; color: var(--ff-text-secondary); }
+.pet-clicker-controls [role=alert] { color: var(--ff-danger); }
+.pet-zones button { padding: 4px 8px; font-size: .76rem; min-height: 29px; }
+.pet-list button { justify-content: flex-start; overflow-wrap: anywhere; }
+.pet-list i { width: 14px; height: 14px; flex: 0 0 auto; border-radius: 50%; }
+.pet-clicker input[type=file] { display: none; }
+.pet-clicker fieldset { grid-template-columns: minmax(0, 1fr); }

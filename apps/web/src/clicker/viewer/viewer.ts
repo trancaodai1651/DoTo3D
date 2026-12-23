@@ -131,9 +131,13 @@ export function createViewer(container: HTMLElement, framing: 'cad' | 'portrait'
     // Keep dyed plastic close to the filament swatches, with contact shadows
     // on the name, socket rim and moving keycap.
     scene.environment = null;
-    ambient.intensity = 1.22;
+    ambient.intensity = 1.15;
+    fill.position.set(82, -60, 12);
+    fill.intensity = 0.92;
+    back.position.set(-70, -90, 20);
+    back.intensity = 0.54;
     key.position.set(-45, 55, 85);
-    key.intensity = 2.32;
+    key.intensity = 2.06;
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
     Object.assign(key.shadow.camera, { left: -65, right: 65, top: 65, bottom: -65, near: 1, far: 210 });
@@ -296,7 +300,7 @@ export function createViewer(container: HTMLElement, framing: 'cad' | 'portrait'
     const finiteOffset = offset.toArray().every(Number.isFinite);
     const previousDistance = finiteOffset ? offset.length() : 0;
     const direction = framing === 'portrait' && !preserveCamera
-      ? (viewMode === 'exploded' ? new THREE.Vector3(0.38, -1, 0.65) : new THREE.Vector3(0, -0.28, 1)).normalize()
+      ? (viewMode === 'exploded' ? new THREE.Vector3(0.38, -1, 0.65) : new THREE.Vector3(0.33, -0.62, 1)).normalize()
       : finiteOffset && offset.lengthSq() > 0.0001
       ? offset.normalize()
       : new THREE.Vector3(1, -1, 0.75).normalize();
@@ -312,6 +316,10 @@ export function createViewer(container: HTMLElement, framing: 'cad' | 'portrait'
     const projectedHalf = (axis: THREE.Vector3) =>
       (Math.abs(axis.x) * size.x + Math.abs(axis.y) * size.y + Math.abs(axis.z) * size.z) / 2;
     const nearCorner = projectedHalf(direction);
+    if (framing === 'portrait' && !preserveCamera && viewMode === 'assembled') {
+      // Perspective makes the near end of the name plate occupy more space.
+      target.addScaledVector(up, -0.11 * projectedHalf(up));
+    }
     const aspectRatio = Math.max(size.x, size.y) / Math.max(1, Math.min(size.x, size.y));
     const depthAllowance = aspectRatio > 2.5 ? 0.75 : 0.35;
     const fittedDistance = Math.max(1,
@@ -405,7 +413,7 @@ export function createViewer(container: HTMLElement, framing: 'cad' | 'portrait'
       const mat = new THREE.MeshStandardMaterial({
         color: color(p.colorRgb),
         metalness: referenceRendering ? 0.1 : 0.0,
-        roughness: framing === 'portrait' ? 0.81 : referenceRendering ? 0.4 : 0.5,
+        roughness: framing === 'portrait' ? 0.56 : referenceRendering ? 0.4 : 0.5,
         envMapIntensity: referenceRendering ? 1 : 0.15,
         side: THREE.DoubleSide, // so the interior shows in section view
       });
@@ -869,7 +877,7 @@ export function createViewer(container: HTMLElement, framing: 'cad' | 'portrait'
 
   function pickIndexAt(clientX: number, clientY: number): number | null {
     pickedRegionName = undefined;
-    if (partMeshes.length === 0 || framing === 'portrait') return null;
+    if (partMeshes.length === 0 || (framing === 'portrait' && !pickCb)) return null;
     const rect = renderer.domElement.getBoundingClientRect();
     pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
@@ -887,6 +895,7 @@ export function createViewer(container: HTMLElement, framing: 'cad' | 'portrait'
   }
 
   const onPointerMove = (e: PointerEvent) => {
+    if (framing === 'portrait') return;
     if (e.buttons !== 0) return; // mid orbit/pan â€” don't fight the controls
 
     const idx = pickIndexAt(e.clientX, e.clientY);
@@ -913,6 +922,10 @@ export function createViewer(container: HTMLElement, framing: 'cad' | 'portrait'
     if (performance.now() - downT > 500) return;
     const idx = pickIndexAt(e.clientX, e.clientY);
 
+    if (framing === 'portrait') {
+      pickCb?.(idx, e.clientX, e.clientY, e.shiftKey, idx === null ? undefined : pickedRegionName);
+      return;
+    }
     // Empty space clears the selection (all modes).
     if (idx === null) {
       selectedIndices = [];

@@ -1,6 +1,8 @@
 import type { CrossSection, Manifold, ManifoldToplevel } from 'manifold-3d';
 import { BuildContext } from '../../clicker/geometry/buildContext';
-import { petArtwork, pigments, type Pigment } from './artwork';
+import { heightOf, type Zone } from './relief';
+import { roundedTop } from './fillet';
+import { petArtwork, pigments } from './artwork';
 import { parse3MF } from '../../clicker/geometry/threemfImport';
 import type { ClickerPart, Ring } from '../../clicker/types';
 import { hexToRgb } from '../../pages/mekey-studio/model';
@@ -71,27 +73,41 @@ export function buildPetClicker(
   };
 
   try {
-    const layers = art.layers.map((layer) => ({ ...layer, region: polygon(layer.path) }));
-    const outline = union(...layers.filter((layer) => layer.outline).map((layer) => layer.region));
-    const face = fill(close(outline, 0.33));
+    const photo = design.photo;
     const palette = pigments(design);
-    const masks = new Map<Pigment, CrossSection[]>();
+    const baseColor = photo?.regions[0].color ?? palette.faceColor;
+    const rescale = (paths: Ring[], size: number) => track(new wasm.CrossSection(
+      paths.map((ring) => ring.map(([x, y]): [number, number] => [x * size, y * size])), 'EvenOdd',
+    ));
+    const layers = photo ? photo.regions.map(({ rings, color }, i) => ({
+      color, zone: ('photo' + i) as Zone, region: rescale(rings, design.faceWidth), outline: false,
+    })) : art.layers.map((layer) => ({ ...layer, region: polygon(layer.path), color: palette[layer.color] }));
+    // An imported portrait always has a continuous carrier around the switch,
+    // even for disconnected artwork or a very narrow photograph.
+    const profile = photo ? union(rescale(photo.outline, design.faceWidth),
+      track(wasm.CrossSection.square([19.6, 19.6], true)))
+      : union(...layers.filter((layer) => layer.outline).map((layer) => layer.region));
+    let face = fill(close(profile, photo ? 1.4 : 0.33));
+    if (photo && face.numContour() > 1) face = track(face.hull());
+    const masks = new Map<string, { zone: Zone; color: string; areas: CrossSection[] }>();
     let unpainted = face;
-    // Subtract in front-to-back order so no two filaments occupy the same volume.
-    for (const { region, color, outline: edge } of layers.reverse()) {
-      // Overscan the outline by more than the contour simplification tolerance.
-      // This avoids hairline islands of the background color at curved edges.
+    for (const { region, color, zone, outline: edge } of layers.reverse()) {
       const mask = edge ? offset(region, 0.055) : region;
       const visible = track(unpainted.intersect(mask));
       unpainted = track(unpainted.subtract(mask));
-      if (visible.isEmpty() || color === 'faceColor') continue;
-      const group = masks.get(color) ?? [];
-      group.push(visible);
-      masks.set(color, group);
+      if (visible.isEmpty() || visible.area() < 0.02) continue;
+      const key = zone + color;
+      const group = masks.get(key) ?? { zone, color, areas: [] };
+      group.areas.push(visible);
+      masks.set(key, group);
     }
-    const inlays = [...masks].map(([color, areas]) => ({ color, area: union(...areas) }));
-    const markings = union(...inlays.map(({ area }) => area));
-    const coat = track(face.subtract(markings));
+    const regions = [...masks.values()].map(({ zone, color, areas }) => ({
+      zone, color, area: union(...areas), height: heightOf(design, zone),
+    }));
+    const inlays = regions.filter(({ color }) => color !== baseColor);
+    const coat = inlays.length ? track(face.subtract(union(...inlays.map(({ area }) => area)))) : face;
+    const rounded = (section: CrossSection, low: number, high: number, factor = 1) =>
+      roundedTop(wasm, context, section, low, high, factor * design.rounding);
 
     const capBottom = stem.boundingBox().max[2] - 0.2;
     const capTop = capBottom + CAP_HEIGHT;
@@ -103,35 +119,62 @@ export function buildPetClicker(
     const skirt = extrude(skirtProfile, capBottom - CAP_TRAVEL_MM - 0.45, capBottom + 0.25);
     const carrier = track(wasm.Manifold.union([stem, skirt, extrude(face, capBottom, inlayBottom)]));
     const cap = track(wasm.Manifold.union([stem, skirt, extrude(face, capBottom, capTop)]));
-    // STL has no color channels. Recess facial features and outline patches
-    // in the flat print face so that the expression survives a one-color print.
-    const strokes = inlays.map(({ area, color }) => color === 'detailColor'
-      ? track(area.subtract(offset(area, -0.48))) : area);
-    // Keep a solid border around recessed details. A groove ending exactly
-    // on the outside wall could otherwise leave two shells touching at an edge.
-    const inside = offset(face, -0.45);
-    const engraving = close(track(union(...strokes).intersect(inside)), 0.16);
-    const relief = track(cap.subtract(extrude(engraving, capTop - 0.4, capTop + 1)));
+    const reliefParts: ClickerPart[] = [];
+    const raisedAreas: Manifold[] = [];
+    const carrierPart = toPart(track(carrier.add(extrude(coat, inlayBottom, capTop))), 'top', 'mx-cap', baseColor);
+    carrierPart.extrudeRegions = regions.map(({ area, zone }) => ({ name: zone, rings: area.toPolygons(), topZ: capTop }));
+    reliefParts.push(carrierPart);
+    for (const { area, color, zone, height } of regions) {
+      if (color !== baseColor) {
+        reliefParts.push(toPart(extrude(area, inlayBottom, capTop), 'top', 'inlay-' + zone + '-' + color.slice(1), color));
+      }
+      if (height === 0) continue;
+      // Small separation keeps adjacent raised walls from sharing just one
+      // edge in STL. The continuous 0.8 mm color inlay remains underneath.
+      const inset = track(offset(area, -0.055).simplify(0.009));
+      if (inset.isEmpty()) continue;
+      const fine = ['eyes', 'whiskers', 'mouth', 'tongue', 'nose', 'pads'].includes(zone);
+      const solid = rounded(inset, capTop, capTop + height, fine ? 0.16 : zone === 'head' ? 0.76 : 0.52);
+      raisedAreas.push(solid);
+      reliefParts.push(toPart(solid, 'top', 'raised-' + zone + '-' + color.slice(1), color));
+    }
+    let relief = cap;
+    if (raisedAreas.length) {
+      relief = track(wasm.Manifold.union([cap, ...raisedAreas]));
+    } else if (inlays.length) {
+      const strokes = inlays.map(({ area, color }) => color === palette.detailColor
+        ? track(area.subtract(offset(area, -0.48))) : area);
+      const engraving = close(track(union(...strokes).intersect(offset(face, -0.45))), 0.16);
+      if (!engraving.isEmpty()) relief = track(cap.subtract(extrude(engraving, capTop - 0.4, capTop + 1)));
+    }
 
     const baseBottom = socket.boundingBox().min[2] - FLOOR;
     const rimTop = capTop - 2;
     const well = offset(face, WELL_CLEARANCE);
     const shell = offset(well, WALL);
-    const textTop = face.bounds().min[1] - 2.35;
+    const textTop = face.bounds().min[1] - 1.85;
     let placed: CrossSection | undefined;
+    let logo: CrossSection | undefined;
     let plate = shell;
+    let depth = labelHeight;
     if (lettering.length) {
       const letters = track(new wasm.CrossSection(lettering, 'NonZero'));
-      placed = track(track(offset(letters, 0.055).simplify(0.008)).translate([0, textTop]));
-      const cushion = offset(placed, 2.1);
-      const spine = track(track(wasm.CrossSection.square([4, labelHeight + 4], true))
-        .translate([0, textTop - labelHeight / 2 + 2]));
-      plate = fill(close(union(shell, cushion, spine), 3.65));
-      // Widely spaced characters can leave detached islands. Join only those
-      // cases, keeping the natural outline for normal names.
-      if (plate.numContour() > 1) {
-        plate = fill(close(union(shell, track(cushion.hull()), spine), 3.1));
-      }
+      placed = track(track(offset(letters, 0.085).simplify(0.008)).translate([0, textTop]));
+    }
+    if (design.logo) {
+      const stamp = rescale(design.logo.regions[design.logoRegion]?.rings ?? design.logo.outline, design.logoSize);
+      const { min, max } = stamp.bounds();
+      if (placed) depth += 2;
+      logo = track(stamp.translate([-(min[0] + max[0]) / 2, textTop - depth - max[1]]));
+      depth += max[1] - min[1];
+    }
+    if (placed || logo) {
+      const blocks = [placed, logo].filter((section): section is CrossSection => !!section);
+      const cushion = offset(union(...blocks), 2.45);
+      const spine = track(track(wasm.CrossSection.square([6, depth + 5], true))
+        .translate([0, textTop - depth / 2 + 2]));
+      plate = fill(close(union(shell, cushion, spine), 4.2));
+      if (plate.numContour() > 1) plate = fill(close(union(shell, track(cushion.hull()), spine), 3.1));
     }
 
     const band = track(wasm.CrossSection.square([RING_BORE + 2 * WALL, 120], true));
@@ -147,7 +190,8 @@ export function buildPetClicker(
     // behind the hole to thread a ring and grows out from the printed wall.
     const tab = track(extrude(perimeter, baseBottom, rimTop)
       .trimByPlane([0, -1, 1], (rimTop - loopY - 6) / Math.SQRT2));
-    const outer = track(tab.add(extrude(plate, baseBottom, rimTop)));
+    const outer = track(track(tab.add(extrude(plate, baseBottom, rimTop + 0.1)))
+      .intersect(rounded(union(plate, perimeter), baseBottom, rimTop)));
     const withLoop = track(outer.subtract(extrude(bore, baseBottom - 1, rimTop + 1)));
     const hollow = track(withLoop.subtract(extrude(well, 0, rimTop + 1)));
     const fit = 1 + design.socketFit / 100;
@@ -155,23 +199,22 @@ export function buildPetClicker(
     const body = track(hollow.subtract(pocket));
     const parts = [toPart(body, 'base', 'mx-body', design.bodyColor)];
     let bodyStl = body;
-    if (placed) {
-      const raised = extrude(placed, rimTop, rimTop + 1);
-      parts.push(toPart(raised, 'base', 'raised-name', design.textColor));
-      bodyStl = track(body.add(raised));
+    for (const [area, zone] of [[placed, 'raised-name'], [logo, 'logo']] as const) {
+      if (!area) continue;
+      const raised = rounded(area, rimTop, rimTop + heightOf(design, zone), zone === 'logo' ? 0.25 : 0.55);
+      parts.push(toPart(raised, 'base', zone, design.textColor));
+      bodyStl = track(bodyStl.add(raised));
     }
-    parts.push(toPart(track(carrier.add(extrude(coat, inlayBottom, capTop))), 'top', 'mx-cap', design.faceColor));
-    for (const { color, area } of inlays) {
-      parts.push(toPart(extrude(area, inlayBottom, capTop), 'top', design.pet + '-' + color, palette[color]));
-    }
+    parts.push(...reliefParts);
+    const highest = Math.max(bodyStl.boundingBox().max[2], relief.boundingBox().max[2]);
     const bounds = body.boundingBox();
     return {
-      parts,
+      parts, faceUp: !!raisedAreas.length,
       monochrome: [
         toPart(bodyStl, 'base', 'mx-body', design.bodyColor),
         toPart(relief, 'top', 'mx-cap', design.faceColor),
       ],
-      dimensions: [bounds.max[0] - bounds.min[0], bounds.max[1] - bounds.min[1], capTop - baseBottom],
+      dimensions: [bounds.max[0] - bounds.min[0], bounds.max[1] - bounds.min[1], highest - baseBottom],
     };
   } finally {
     context.cleanup();

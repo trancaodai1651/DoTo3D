@@ -128,7 +128,7 @@ function sameVertex(a: StlVertex, b: StlVertex) {
  * Z=0 and is centered on its own XY bounds.
  */
 
-export function buildSTLPart(rawParts: ClickerPart[], group: StlGroup): Uint8Array {
+export function buildSTLPart(rawParts: ClickerPart[], group: StlGroup, faceUp = false): Uint8Array {
   const parts = rawParts.filter((part) => part.group === group).map(sanitizeMesh);
   let minZ = Infinity;
   for (const part of parts) {
@@ -169,8 +169,8 @@ export function buildSTLPart(rawParts: ClickerPart[], group: StlGroup): Uint8Arr
       // Flip the decorated top face onto the bed for the separate cap.
       return [
         Math.fround(sourceX - centerX),
-        Math.fround(group === 'top' ? -sourceY + 2 * centerY : sourceY - centerY),
-        Math.fround(group === 'top' ? maxZ - sourceZ : sourceZ),
+        Math.fround(group === 'top' && !faceUp ? -sourceY + 2 * centerY : sourceY - centerY),
+        Math.fround(group === 'top' && !faceUp ? maxZ - sourceZ : sourceZ),
       ];
     };
 
