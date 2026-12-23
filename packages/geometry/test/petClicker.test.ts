@@ -172,6 +172,7 @@ describe('Pet clicker print geometry', () => {
     { pet: 'goat', faceWidth: 40, socketFit: 0 },
     { pet: 'goat', faceWidth: 30, socketFit: 3 },
     { pet: 'pony', faceWidth: 36, socketFit: 0 },
+    { pet: 'pony', faceWidth: 47.5, socketFit: 0 },
     { pet: 'hedgehog', faceWidth: 36, socketFit: 0 },
     { pet: 'cat', faceWidth: 30, socketFit: -2 },
     { pet: 'rabbit', faceWidth: 36, socketFit: 0 },
@@ -185,6 +186,7 @@ describe('Pet clicker print geometry', () => {
     const sample = SAMPLES.find((entry) => entry.pet === pet);
     const design = { ...(sample ? sampleDesign(sample) : DEFAULT_DESIGN), pet: pet as Pet, faceWidth, socketFit };
     design.relief = pet !== 'rabbit';
+    if (pet === 'pony' && faceWidth === 47.5) design.rounding = 0.8;
     design.fourColors = faceWidth === 30;
     const lines = buildLettering(font, [design.name, design.secondLine], design.fontSize);
     expect(lines.lettering.length).toBeGreaterThanOrEqual(3);

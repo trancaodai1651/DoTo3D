@@ -78,7 +78,7 @@ export const PAIRS = [
 
 export function sampleDesign(sample: typeof SAMPLES[number]): PetDesign {
   return {
-    ...sample, extraLines: [], fontId: 'Nunito-1000', fontSize: { goat: 9, hedgehog: 8.5, pony: 9.5, cat: 9 }[sample.pet],
+    ...sample, extraLines: [], fontId: 'Nunito-1000', fontSize: { goat: 10, hedgehog: 9, pony: 9.5, cat: 9.5 }[sample.pet],
     wall: 1.9, labelGap: 0, tapered: true, rounding: 1.3, relief: true, heights: {}, logoSize: 15, logoRegion: -1,
     photo: undefined, logo: undefined, faceWidth: 40, socketFit: 0, ...petColors(sample.pet), inkColor: '#38282a',
     tongueColor: '#e53746', fourColors: false,

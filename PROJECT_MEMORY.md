@@ -102,3 +102,5 @@ Cắt lớp thử cho thấy chỉ khoét rỗng quanh MX có thể tốn dây h
 ## Pet Clicker 0.1.26 · Windows và hình dáng bốn mẫu
 
 Bấm tên phía trên để nạp bộ mặc định mới. Bo viền 1,3 mm, dấu và nét Nunito được chừa khoảng theo hàng. Nhím và ngựa dùng bảng tên góc tròn bao trọn nhãn. Dê và mèo ôm theo nét chữ. Không đổi kích thước cơ khí MX theo góc nhìn. Giữ bản nháp 0.1.25 và bộ sưu tập đã có bằng ID phông cũ. Windows đọc tên hiển thị từ registry, chỉ mở TTF/OTF theo ID thuộc hai thư mục phông đã kiểm tra. Ảnh trong kho là dữ liệu đã tách mảng lưu cục bộ. Xem mục 10 HANDOVER.md.
+
+Bản vá 0.1.27 kiểm tra thêm nắp MUN rộng 47,5 mm, bo 0,8 mm để bắt lỗi cạnh STL gấp đôi. Giữ phép mở 0,04 mm trước khi bo phần nổi và phép đếm cạnh sau ghi Float32. Xem HANDOVER.md mục 11.

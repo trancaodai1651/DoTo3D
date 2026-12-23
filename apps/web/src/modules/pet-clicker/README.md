@@ -11,9 +11,9 @@ Mở **Clicker Móc Khóa Thú** trên Dashboard hoặc vào `/#/pet-clicker`. B
 | MUN | Ngựa có bờm | Hồng, chữ vàng |
 | Hồng Vân | Mèo cam có đệm chân | Hồng, chữ kem |
 
-Nút tên nạp lại cả mẫu, gồm kích thước mặt 40 mm, bo viền 1,3 mm và độ khít mặc định. Hải Đăng và Hồng Vân dùng cỡ chữ 9 mm, Uyên Nhím 8,5 mm và MUN 9,5 mm. Bảng tên nhím và ngựa có cạnh thẳng với góc tròn. Chọn bằng hình con vật để giữ tên, kích thước và màu đế hiện tại. Có thêm thỏ và gấu. Bản nháp lưu trong phiên làm việc. Chọn **Bộ sưu tập** để lưu thiết kế lâu dài.
+Nút tên nạp lại cả mẫu, gồm kích thước mặt 40 mm, bo viền 1,3 mm và độ khít mặc định. Hải Đăng dùng cỡ chữ 10 mm, Uyên Nhím 9 mm, MUN và Hồng Vân 9,5 mm. Bảng tên nhím và ngựa có cạnh thẳng với góc tròn. Chọn bằng hình con vật để giữ tên, kích thước và màu đế hiện tại. Có thêm thỏ và gấu. Bản nháp lưu trong phiên làm việc. Chọn **Bộ sưu tập** để lưu thiết kế lâu dài.
 
-## Điều khiển trong 0.1.26
+## Điều khiển trong 0.1.27
 
 - **Rộng mặt thú** hoặc **Cạnh dài ảnh** điều chỉnh riêng hình từ 30 đến 64 mm. Ảnh giữ tỉ lệ. Khung đỡ MX có thể nhô ra nếu ảnh hẹp. Chỉnh **Viền ngoài đế** từ 1,6 đến 8 mm và **Kéo dài phần nối tên** từ 0 đến 15 mm để thay đổi kích thước sản phẩm. Kích thước tổng thể hiển thị dưới khung xem. Chữ và nắp giữ nguyên cỡ khi đổi viền hoặc phần nối.
 - Có sẵn hai ô tên. Bấm **+ Thêm hàng chữ** để thêm đến sáu hàng, tối đa 32 ký tự mỗi hàng. Dòng trống không in. Bỏ trống hết khi chỉ cần thú hoặc logo. Cỡ 4–14 mm đo theo chiều cao chữ H in hoa. Dấu tiếng Việt có thể cao hơn. Đế nới theo dòng dài. Nếu chữ rộng hơn 150 mm hoặc khối chữ cao hơn 125 mm, giảm cỡ hoặc chia lại dòng.

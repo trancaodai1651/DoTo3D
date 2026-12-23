@@ -131,7 +131,12 @@ export function buildPetClicker(
       if (height === 0) continue;
       // Small separation keeps adjacent raised walls from sharing just one
       // edge in STL. The continuous 0.8 mm color inlay remains underneath.
-      const inset = track(offset(area, -0.055).simplify(0.009));
+      // Open sub-nozzle cusps left by intersecting contours before filleting.
+      // Otherwise a needle at a hoof joint can fold back onto the same edge
+      // when the bottom of the raised region is converted to float32.
+      const joint = zone === 'feet' || (zone === 'arms' && (design.pet === 'goat' || design.pet === 'pony'));
+      const footprint = joint ? offset(offset(area, -0.095), 0.04) : offset(area, -0.055);
+      const inset = track(footprint.simplify(0.009));
       if (inset.isEmpty()) continue;
       const fine = ['eyes', 'whiskers', 'mouth', 'tongue', 'nose', 'pads'].includes(zone);
       const solid = rounded(inset, capTop, capTop + height, fine ? 0.125 : zone === 'head' ? 0.83 : 0.52);
@@ -160,7 +165,7 @@ export function buildPetClicker(
     if (lettering.length) {
       const letters = track(new wasm.CrossSection(lettering, 'NonZero'));
       // Give the rounded preset a fuller stroke while preserving small counters.
-      const stroke = design.fontId === 'Nunito-1000' ? Math.min(0.22, design.fontSize * 0.024) : 0.085;
+      const stroke = design.fontId === 'Nunito-1000' ? Math.min(0.31, design.fontSize * 0.031) : 0.085;
       placed = track(track(offset(letters, stroke).simplify(0.008)).translate([0, textTop]));
     }
     if (design.logo) {

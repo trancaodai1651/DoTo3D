@@ -162,3 +162,8 @@ Chọn mẫu bằng tên để nạp đầy đủ màu và chữ. Chọn hình c
 - Chọn các nút tên để lấy nét chữ và độ bo mới. Mặt dê có sừng mảnh và tai rủ, nhím có yếm che chân gai, ngựa có vành trong tai và đuôi rộng, mèo bỏ vệt đỏ trên tay. Nét và màu được dựng theo ảnh, chưa có CAD gốc để xác định trùng khít. Khung xem từ trên cao hơn, không giảm chiều cao cơ khí.
 - Kiểm tra lại bằng cách đổi rộng mặt, viền ngoài và Bo & nổi, đối chiếu số đo sau khi báo sẵn sàng. Kiểm tra kho ảnh sau khởi động lại và chọn phông có dấu. Ảnh minh họa nội bộ không phát hành trong ZIP.
 - Đã chạy typecheck, 141 kiểm thử Vitest đạt, 1 bỏ qua, 6 API và 4 Rust đạt. Đã xem bốn mẫu, thử đổi kích thước khung, xoay, thu phóng. Bambu Studio cắt lớp 12/12 dự án 3MF, 8/8 STL có hai tam giác trên mỗi cạnh và đáy Z = 0. Chưa lắp thử switch hoặc đo lượng dây với bộ hình mới. Không áp dụng bảng đo 0.1.25 cho bản này.
+
+## 11. Bản vá Pet Clicker 0.1.27
+
+- Khi thử thêm sau 0.1.26, nắp MUN rộng 47,5 mm với bo 0,8 mm có hai cạnh STL được dùng bốn lần tại giao điểm móng và tay. Dùng phép mở hình thái bán kính 0,04 mm trên phần nổi trước khi bo, vẫn giữ khoảng lùi 0,055 mm trên cạnh thẳng. Thêm ca hồi quy trong petClicker.test.ts. Không thay đổi dưỡng MX.
+- So chính diện với video thứ hai, chỉnh vị trí mắt và tóc dê, tăng độ dày nét Nunito, cỡ chữ theo mẫu lần lượt 10 / 9 / 9,5 / 9,5 mm. Mở mẫu bằng nút tên. Kho ảnh, bộ sưu tập và ID phông giữ nguyên. Chưa xác minh bằng bản in.

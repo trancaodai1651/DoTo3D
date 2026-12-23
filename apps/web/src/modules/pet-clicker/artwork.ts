@@ -60,12 +60,12 @@ export function petArtwork({ pet }: Pick<PetDesign, 'pet'>) {
     const local = (path: Ring): Ring => path.map(([a, b]) => [a * size, y + b * size]);
     draw('mouth', dark, local(symmetric(curve(0, 1, [7, 5, 12, -2, 15, 0],
       [18, 5, 12, 25, 0, 25]))));
-    draw('tongue', red, local(symmetric(curve(0, 14, [5, 14, 8, 15, 10, 17],
+    draw('tongue', red, local(symmetric(curve(0, 12, [5, 12, 8, 13, 11, 16],
       [8, 21, 5, 24, 0, 24]))));
     draw('nose', nose, local(symmetric(curve(0, -8, [7, -9, 8, -4, 0, 0]))));
   };
   const brow = symmetric(curve(0, 14, [6, 10, 18, 14, 20, 19], [30, 18, 34, 28, 28, 34],
-    [24, 35, 22, 33, 20, 33], [19, 42, 15, 41, 11, 38], [9, 42, 5, 47, 0, 47]));
+    [24, 35, 22, 33, 20, 33], [17, 40, 15, 38, 11, 35], [9, 39, 5, 42, 0, 42]));
   const swept = symmetric(curve(0, 105, [27, 104, 52, 102, 71, 84],
     [86, 69, 104, 87, 95, 104], [79, 134, 45, 148, 0, 148]));
   const head = symmetric(curve(0, 21, [41, 21, 62, 49, 62, 80],
@@ -85,8 +85,8 @@ export function petArtwork({ pet }: Pick<PetDesign, 'pet'>) {
     both('feet', fur, hoof, true);
     draw('head', cream, head, true);
     draw('hair', fur, brow, true);
-    eyes(29, 65);
-    laugh(77, 1.06);
+    eyes(29, 61);
+    laugh(74, 1.06);
   } else if (pet === 'hedgehog') {
     center = 88;
     // Rounded quills, with a shallow arc under the wide bib.
