@@ -1,6 +1,6 @@
 [package]
 name = "hometown-modular-lamp"
-version = "0.1.25"
+version = "0.1.26"
 description = "Offline designer shell for DoTo3D"
 authors = ["DoTo3D"]
 edition = "2021"
@@ -21,3 +21,6 @@ tauri-plugin-fs = "2.4.0"
 tauri-plugin-updater = "2"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
 tempfile = "3"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.55"

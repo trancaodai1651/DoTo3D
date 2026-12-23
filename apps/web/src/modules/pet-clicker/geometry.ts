@@ -134,7 +134,7 @@ export function buildPetClicker(
       const inset = track(offset(area, -0.055).simplify(0.009));
       if (inset.isEmpty()) continue;
       const fine = ['eyes', 'whiskers', 'mouth', 'tongue', 'nose', 'pads'].includes(zone);
-      const solid = rounded(inset, capTop, capTop + height, fine ? 0.16 : zone === 'head' ? 0.76 : 0.52);
+      const solid = rounded(inset, capTop, capTop + height, fine ? 0.125 : zone === 'head' ? 0.83 : 0.52);
       raisedAreas.push(solid);
       reliefParts.push(toPart(solid, 'top', 'raised-' + zone + '-' + color.slice(1), color));
     }
@@ -159,7 +159,9 @@ export function buildPetClicker(
     let depth = labelHeight;
     if (lettering.length) {
       const letters = track(new wasm.CrossSection(lettering, 'NonZero'));
-      placed = track(track(offset(letters, 0.085).simplify(0.008)).translate([0, textTop]));
+      // Give the rounded preset a fuller stroke while preserving small counters.
+      const stroke = design.fontId === 'Nunito-1000' ? Math.min(0.22, design.fontSize * 0.024) : 0.085;
+      placed = track(track(offset(letters, stroke).simplify(0.008)).translate([0, textTop]));
     }
     if (design.logo) {
       const stamp = rescale(design.logo.regions[design.logoRegion]?.rings ?? design.logo.outline, design.logoSize);
@@ -170,7 +172,16 @@ export function buildPetClicker(
     }
     if (placed || logo) {
       const blocks = [placed, logo].filter((section): section is CrossSection => !!section);
-      const cushion = offset(union(...blocks), design.wall + 0.55);
+      let cushion = offset(union(...blocks), design.wall + 0.55);
+      if (!photo && (design.pet === 'pony' || design.pet === 'hedgehog')) {
+        // The two straight-edged plaques follow the complete label envelope.
+        const { min, max } = cushion.bounds();
+        const width = max[0] - min[0];
+        const height = max[1] - min[1];
+        const radius = Math.min(3.8, width * 0.45, height * 0.45);
+        const core = track(wasm.CrossSection.square([width - 2 * radius, height - 2 * radius], true));
+        cushion = union(cushion, offset(track(core.translate([(min[0] + max[0]) / 2, (min[1] + max[1]) / 2])), radius));
+      }
       const spine = track(track(wasm.CrossSection.square([6 + 2 * design.wall, depth + 5 + design.labelGap], true))
         .translate([0, textTop - depth / 2 + 2 + design.labelGap / 2]));
       plate = fill(close(union(shell, cushion, spine), 4.2));
@@ -210,7 +221,7 @@ export function buildPetClicker(
     let bodyStl = body;
     for (const [area, zone] of [[placed, 'raised-name'], [logo, 'logo']] as const) {
       if (!area) continue;
-      const raised = rounded(area, rimTop, rimTop + heightOf(design, zone), zone === 'logo' ? 0.25 : 0.55);
+      const raised = rounded(area, rimTop, rimTop + heightOf(design, zone), zone === 'logo' ? 0.25 : 0.46);
       parts.push(toPart(raised, 'base', zone, design.textColor));
       bodyStl = track(bodyStl.add(raised));
     }

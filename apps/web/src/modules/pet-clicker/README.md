@@ -11,13 +11,13 @@ Mở **Clicker Móc Khóa Thú** trên Dashboard hoặc vào `/#/pet-clicker`. B
 | MUN | Ngựa có bờm | Hồng, chữ vàng |
 | Hồng Vân | Mèo cam có đệm chân | Hồng, chữ kem |
 
-Nút tên nạp lại cả mẫu, gồm kích thước mặt 40 mm và độ khít mặc định. Chọn bằng hình con vật để giữ tên, kích thước và màu đế hiện tại. Có thêm thỏ và gấu. Bản nháp lưu trong phiên làm việc. Chọn **Bộ sưu tập** để lưu thiết kế lâu dài.
+Nút tên nạp lại cả mẫu, gồm kích thước mặt 40 mm, bo viền 1,3 mm và độ khít mặc định. Hải Đăng và Hồng Vân dùng cỡ chữ 9 mm, Uyên Nhím 8,5 mm và MUN 9,5 mm. Bảng tên nhím và ngựa có cạnh thẳng với góc tròn. Chọn bằng hình con vật để giữ tên, kích thước và màu đế hiện tại. Có thêm thỏ và gấu. Bản nháp lưu trong phiên làm việc. Chọn **Bộ sưu tập** để lưu thiết kế lâu dài.
 
-## Điều khiển trong 0.1.25
+## Điều khiển trong 0.1.26
 
 - **Rộng mặt thú** hoặc **Cạnh dài ảnh** điều chỉnh riêng hình từ 30 đến 64 mm. Ảnh giữ tỉ lệ. Khung đỡ MX có thể nhô ra nếu ảnh hẹp. Chỉnh **Viền ngoài đế** từ 1,6 đến 8 mm và **Kéo dài phần nối tên** từ 0 đến 15 mm để thay đổi kích thước sản phẩm. Kích thước tổng thể hiển thị dưới khung xem. Chữ và nắp giữ nguyên cỡ khi đổi viền hoặc phần nối.
 - Có sẵn hai ô tên. Bấm **+ Thêm hàng chữ** để thêm đến sáu hàng, tối đa 32 ký tự mỗi hàng. Dòng trống không in. Bỏ trống hết khi chỉ cần thú hoặc logo. Cỡ 4–14 mm đo theo chiều cao chữ H in hoa. Dấu tiếng Việt có thể cao hơn. Đế nới theo dòng dài. Nếu chữ rộng hơn 150 mm hoặc khối chữ cao hơn 125 mm, giảm cỡ hoặc chia lại dòng.
-- Chọn một trong 29 phông kèm app, bấm **Phông trên máy** để liệt kê TTF/OTF trong Windows hoặc **+ Thêm phông** để lưu tệp tới 16 MB. Bản web cần trình duyệt hỗ trợ truy cập phông nội bộ và quyền của người dùng để liệt kê. Có thể nhập tệp trực tiếp. Dùng Nunito 1000 nếu phông thiếu dấu. Kiểm tra các nét mảnh theo đường kính đầu phun. Phông được thêm lưu riêng trên máy.
+- Chọn một trong 29 phông kèm app, bấm **Phông trên máy** để liệt kê TTF/OTF trong Windows hoặc **+ Thêm phông** để lưu tệp tới 16 MB. Trên Windows, gõ tên phông hoặc tên tệp vào ô tìm rồi chọn kiểu chữ trong danh sách bên dưới. Bản web cần trình duyệt hỗ trợ truy cập phông nội bộ và quyền của người dùng để liệt kê. Có thể nhập tệp trực tiếp. Dùng Nunito 1000 nếu phông thiếu dấu. Kiểm tra các nét mảnh theo đường kính đầu phun. Phông được thêm lưu riêng trên máy.
 - **Màu in** có 32 cặp màu nhanh. Chỉnh màu từng phần, nhập tên và bấm **Lưu bộ màu**. Chọn tên để áp dụng, cập nhật hoặc xóa. Bộ màu nhớ cả tùy chọn gộp màu và màu của ảnh theo thứ tự mảng. Đổi tên để lưu thêm một bộ.
 - **Đế MX** cho xem lòng rỗng quanh bốn vách giữ switch. **Nắp thú** cho xem riêng mặt bấm. Nút PNG chụp phần đang xem. Các nút file in vẫn xuất cả bộ theo định dạng đã chọn.
 

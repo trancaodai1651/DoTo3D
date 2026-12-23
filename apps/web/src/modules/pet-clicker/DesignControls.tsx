@@ -11,6 +11,7 @@ export function FontControls({ vi, design, update }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [saved, setSaved] = useState<Entry[]>([]);
   const [installed, setInstalled] = useState<(Entry & { font?: BrowserFont })[]>([]);
+  const [filter, setFilter] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const fontLabel = vi ? 'Phông chữ' : 'Font';
@@ -26,12 +27,13 @@ export function FontControls({ vi, design, update }: Props) {
     try {
       const invoke = getDesktopInvoke();
       const browser = window as Window & { queryLocalFonts?: () => Promise<BrowserFont[]> };
-      const items = invoke ? (await invoke<string[]>('installed_fonts')).map((file) => ({
-        id: 'system:' + file, name: file.slice(2).replace(/\.[ot]tf$/i, ''),
+      const items = invoke ? (await invoke<[string, string][]>('installed_fonts')).map(([file, name]) => ({
+        id: 'system:' + file, name,
       })) : (await browser.queryLocalFonts?.() ?? []).map((font, i) => ({
         id: 'browser:' + i, name: font.fullName, font,
       }));
       if (!items.length) throw new Error('fonts');
+      setFilter('');
       setInstalled(items);
     } catch {
       setError(vi ? 'Không truy cập được danh sách phông. Bạn có thể thêm tệp TTF hoặc OTF.'
@@ -53,7 +55,14 @@ export function FontControls({ vi, design, update }: Props) {
     finally { setBusy(false); }
   };
   const id = design.fontId;
+  const query = filter.trim().toLowerCase();
+  const matches = installed.filter((row) => row.name.toLowerCase().includes(query) || row.id.toLowerCase().includes(query));
   return <>
+    {!!installed.length && <>
+      <input type="search" value={filter} aria-label={vi ? 'Tìm phông trên máy' : 'Find system font'}
+        placeholder={vi ? 'Tìm phông trên máy…' : 'Find system font…'} onChange={(e) => setFilter(e.target.value)} />
+      <small role="status">{local} · {matches.length} {vi ? 'kết quả. Chọn trong danh sách dưới.' : 'results. Select below.'}</small>
+    </>}
     <select aria-label={fontLabel} value={id} disabled={busy} onChange={(e) => {
       const fontId = e.target.value;
       const source = installed.find((row) => row.id === fontId)?.font;
@@ -61,13 +70,13 @@ export function FontControls({ vi, design, update }: Props) {
       if (source) void add(source);
       else update({ fontId });
     }}>
-      {!bundled.includes(id) && ![...saved, ...installed].some((row) => row.id === id) &&
-        <option value={id}>{id.split(/[:/]/).pop()}</option>}
+      {!bundled.includes(id) && ![...saved, ...matches].some((row) => row.id === id) &&
+        <option value={id}>{installed.find((row) => row.id === id)?.name ?? id.split(/[:/]/).pop()}</option>}
       <optgroup label="DoTo3D">{bundled.map((name) =>
         <option value={name} key={name}>{name.replaceAll('-', ' ').replace(/\b\w/g, (c) => c.toUpperCase())}</option>)}</optgroup>
       {!!saved.length && <optgroup label={vi ? 'Đã thêm' : 'Added'}>{saved.map((row) =>
         <option value={row.id} key={row.id}>{row.name}</option>)}</optgroup>}
-      {!!installed.length && <optgroup label={local}>{installed.map((row) =>
+      {!!matches.length && <optgroup label={local}>{matches.map((row) =>
         <option value={row.id} key={row.id}>{row.name}</option>)}</optgroup>}
     </select>
     <div className="pet-actions">

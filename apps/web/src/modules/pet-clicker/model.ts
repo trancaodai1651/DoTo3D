@@ -2,15 +2,15 @@ import type { ClickerPart, Ring } from '../../clicker/types';
 
 export const CAP_TRAVEL_MM = 4;
 const ivory = '#fff4df';
-const pink = '#f1a3b9';
-const wine = '#b52032';
+const pink = '#f0a5bd';
+const wine = '#c03235';
 const butter = '#ffcf59';
 
 export const PETS = {
-  goat: { vi: 'Dê', en: 'Goat', color: '#d9a15b' },
-  hedgehog: { vi: 'Nhím', en: 'Hedgehog', color: '#58392f' },
+  goat: { vi: 'Dê', en: 'Goat', color: '#d6ae70' },
+  hedgehog: { vi: 'Nhím', en: 'Hedgehog', color: '#47332d' },
   pony: { vi: 'Ngựa', en: 'Pony', color: '#c18d64' },
-  cat: { vi: 'Mèo', en: 'Cat', color: '#ff9046' },
+  cat: { vi: 'Mèo', en: 'Cat', color: '#f38a49' },
   rabbit: { vi: 'Thỏ', en: 'Rabbit', color: '#c49ce0' },
   bear: { vi: 'Gấu', en: 'Bear', color: '#ad7958' },
 } as const;
@@ -54,13 +54,13 @@ export interface PetDesign {
 }
 
 export function petColors(pet: Pet) {
-  return { detailColor: PETS[pet].color, faceColor: pet === 'pony' ? '#e3c294' : ivory,
+  return { detailColor: PETS[pet].color, faceColor: pet === 'pony' ? '#dbc096' : ivory,
     accentColor: pet === 'pony' ? ivory : '#f8a4ac' };
 }
 
 export const SAMPLES = [
   { pet: 'goat', name: 'Hải', secondLine: 'Đăng', bodyColor: wine, textColor: ivory },
-  { pet: 'hedgehog', name: 'Uyên', secondLine: 'Nhím', bodyColor: butter, textColor: '#a3252e' },
+  { pet: 'hedgehog', name: 'Uyên', secondLine: 'Nhím', bodyColor: butter, textColor: '#be3035' },
   { pet: 'pony', name: 'MUN', secondLine: '', bodyColor: pink, textColor: butter },
   { pet: 'cat', name: 'Hồng', secondLine: 'Vân', bodyColor: pink, textColor: ivory },
 ] as const;
@@ -78,8 +78,8 @@ export const PAIRS = [
 
 export function sampleDesign(sample: typeof SAMPLES[number]): PetDesign {
   return {
-    ...sample, extraLines: [], fontId: 'Nunito-1000', fontSize: 8,
-    wall: 1.9, labelGap: 0, tapered: true, rounding: 1, relief: true, heights: {}, logoSize: 15, logoRegion: -1,
+    ...sample, extraLines: [], fontId: 'Nunito-1000', fontSize: { goat: 9, hedgehog: 8.5, pony: 9.5, cat: 9 }[sample.pet],
+    wall: 1.9, labelGap: 0, tapered: true, rounding: 1.3, relief: true, heights: {}, logoSize: 15, logoRegion: -1,
     photo: undefined, logo: undefined, faceWidth: 40, socketFit: 0, ...petColors(sample.pet), inkColor: '#38282a',
     tongueColor: '#e53746', fourColors: false,
   };

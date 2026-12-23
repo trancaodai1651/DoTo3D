@@ -134,7 +134,7 @@ export function ReliefControls({ vi, design, update, selected, select }: Props &
       <input type="range" aria-label={vi ? 'Độ nổi' : 'Extrusion'} min={base ? 0.2 : 0} max={3} step={0.2}
         disabled={!base && !design.relief} value={height} onChange={(e) =>
           update({ heights: { ...design.heights, [zone]: e.target.valueAsNumber } })} /></label>
-    <button type="button" onClick={() => update({ heights: {}, rounding: 1, relief: true, tapered: true })}>
+    <button type="button" onClick={() => update({ heights: {}, rounding: 1.3, relief: true, tapered: true })}>
       {vi ? 'Khôi phục độ nổi và bo cạnh' : 'Restore heights and rounding'}</button>
   </fieldset>;
 }

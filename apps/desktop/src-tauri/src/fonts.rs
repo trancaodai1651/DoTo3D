@@ -24,11 +24,56 @@ fn files() -> impl Iterator<Item = (String, PathBuf)> {
     })
 }
 
+// Registry data is display-only. Never use registry paths for file reads.
+fn display_names() -> std::collections::HashMap<String, String> {
+    #[cfg(not(windows))]
+    return Default::default();
+    #[cfg(windows)]
+    {
+        use winreg::{enums::*, RegKey};
+        let mut names = std::collections::HashMap::new();
+        for (i, hive) in [HKEY_LOCAL_MACHINE, HKEY_CURRENT_USER]
+            .into_iter()
+            .enumerate()
+        {
+            let Ok(key) = RegKey::predef(hive)
+                .open_subkey(r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts")
+            else {
+                continue;
+            };
+            for (title, value) in key.enum_values().flatten() {
+                if !matches!(value.vtype, REG_SZ | REG_EXPAND_SZ) {
+                    continue;
+                }
+                let path = PathBuf::from(value.to_string());
+                if let Some(file) = path.file_name().and_then(|name| name.to_str()) {
+                    let name = title
+                        .trim_end_matches(" (TrueType)")
+                        .trim_end_matches(" (OpenType)");
+                    names.insert(format!("{i}/{file}").to_lowercase(), name.to_owned());
+                }
+            }
+        }
+        names
+    }
+}
+
 #[tauri::command]
-pub async fn installed_fonts() -> Vec<String> {
-    let mut names: Vec<_> = files().map(|(id, _)| id).collect();
-    names.sort_by_key(|id| id[2..].to_ascii_lowercase());
-    names
+pub async fn installed_fonts() -> Vec<(String, String)> {
+    let names = display_names();
+    let mut rows: Vec<_> = files()
+        .map(|(id, path)| {
+            let name = names.get(&id.to_lowercase()).cloned().unwrap_or_else(|| {
+                path.file_stem()
+                    .unwrap_or_default()
+                    .to_string_lossy()
+                    .into_owned()
+            });
+            (id, name)
+        })
+        .collect();
+    rows.sort_by_key(|(_, name)| name.to_lowercase());
+    rows
 }
 
 #[tauri::command]
@@ -45,6 +90,17 @@ pub async fn read_installed_font(id: String) -> Result<tauri::ipc::Response, Str
 
 #[cfg(test)]
 mod tests {
+    #[cfg(windows)]
+    #[test]
+    fn windows_typeface_names() {
+        let names = super::display_names();
+        assert!(!names.is_empty());
+        if let Some(title) = names.get("0/timesbd.ttf") {
+            assert!(title.contains("Times New Roman"));
+            assert!(!title.contains("TrueType"));
+        }
+    }
+
     #[test]
     fn rejects_paths() {
         assert!(!super::files().any(|(key, _)| key == "0/../bad.ttf"));

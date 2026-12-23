@@ -50,8 +50,8 @@ export function buildLettering(font: Awaited<ReturnType<typeof loadNameFont>>, n
   if (!Number.isFinite(scale) || scale <= 0) throw new Error('unsupported-character');
   let depth = 0;
   const lettering: Ring[] = measured.flatMap(({ rings, center, span, top, height }, index) => {
+    if (index) depth += 1;
     if (span * scale > 150 || depth + height * scale > 125) throw new Error('name-too-long');
-    if (index) depth += 0.65;
     const start = depth;
     depth += height * scale;
     return rings.map((ring) => ring.map(({ x, y }): [number, number] => [

@@ -300,7 +300,7 @@ export function createViewer(container: HTMLElement, framing: 'cad' | 'portrait'
     const finiteOffset = offset.toArray().every(Number.isFinite);
     const previousDistance = finiteOffset ? offset.length() : 0;
     const direction = framing === 'portrait' && !preserveCamera
-      ? (viewMode === 'exploded' ? new THREE.Vector3(0.38, -1, 0.65) : new THREE.Vector3(0.33, -0.62, 1)).normalize()
+      ? (viewMode === 'exploded' ? new THREE.Vector3(0.38, -1, 0.65) : new THREE.Vector3(0.27, -0.48, 1)).normalize()
       : finiteOffset && offset.lengthSq() > 0.0001
       ? offset.normalize()
       : new THREE.Vector3(1, -1, 0.75).normalize();
